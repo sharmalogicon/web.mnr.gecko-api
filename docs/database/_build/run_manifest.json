@@ -332,6 +332,12 @@
       "phase": "P2",
       "db": "gecko_notification",
       "src": "09_module_rename/notification_source_repair.sql"
+    },
+    {
+      "no": 55,
+      "phase": "P2",
+      "db": "gecko_tos",
+      "src": "09_module_rename/tos_hold_source_repair.sql"
     }
   ]
 }

@@ -79,6 +79,54 @@ occurredAt, containerNo, branchId, data{...} }. Yard HOLD_PLACED/RELEASED for a 
 OPEN: gecko_repair container_no CHECK is strict ISO (4 letters + 7 digits) while TOS accepts any 4-11 format (memory
 "container number any format") -> non-ISO boxes cannot enter Repair intake; ask the owner.
 
-## P2b Connectors worker + GECKO_TOS adapter — NEXT
-- [ ] Gecko.Repair.Connectors host: outbound webhook dispatch (HMAC from Key Vault secret_ref, retries/backoff, lease), SFTP/CSV
-- [ ] GECKO_TOS adapter: TOS contracts ITosSurveys / ITosRepairOutcome + ContainerSurveyed / ConditionChanged events
+## P2b Connectors worker + GECKO_TOS adapter — IN PROGRESS 26 Nov (owner: "start P2b")
+Before P2b: container numbers relaxed to TOS rule (owner 26 Nov) — gecko_repair run 048 local, platform d82e4d1, docs 39868fa.
+
+P2b-1 outbound dispatcher + Connectors host
+- [x] Gecko.Repair/Application/Integration/Connectors/: IConnectorTransport (SDK), OutboundMessage/Target records, ISecretResolver
+      (config "RepairSecrets:{name}"; Azure = App Service Key Vault references, no new package), RetrySchedule (10s 30s 1m 5m
+      15m 30m 1h 2h 4h, cap 6h), WebhookSigner (Gecko-Signature: t={unix},v1={hex HMAC-SHA256(secret, t + "." + body)}).
+- [x] Transports: WebhookTransport (WEBHOOK targets), RestTransport (GENERIC_REST / ERP_REST connectors; auth NONE / API_KEY
+      (settings apiKeyHeader, default X-Api-Key) / BASIC (secret user:password) / HMAC (as webhook) / OAUTH2_CLIENT (settings
+      tokenUrl, clientId; secret = client secret)); MTLS + vendor kinds -> FAILED "no transport" (P2b-3 / vendor SDK).
+- [x] OutboundDispatcher (BackgroundService, RepairSystem login, IsSystemContext): claim READY due or SENDING lease-expired
+      rows with READPAST/UPDLOCK (skip PAUSED targets), send, SENT | retry (FAILURE/TIMEOUT, 408/429/5xx) | FAILED at once
+      (other 4xx, DISABLED/missing target, no secret, no transport) | FAILED after max_attempts; delivery_log OUT row per
+      attempt; connector_health (HEALTHY / DEGRADED / DOWN at 5 failures). Options "Repair:Dispatch" (Enabled, PollSeconds,
+      BatchSize, LeaseSeconds). Registered by AddRepairConnectors(), never by the API host.
+- [x] Gecko.Repair.Connectors host (Web SDK: GET /health only), slnx, architecture tests
+- [x] tests: signature, retry schedule, dispatcher against a stub HttpMessageHandler (sent / 500 retry / 400 fail / paused skip)
+- [x] build 0/0, Repair tests 37/37, Architecture 48/48, committed a16d2fa (26 Nov)
+      NOTE: the claim UPDATE must not go through a CTE over o.* (DENY UPDATE on payload columns -> refused); it joins a TOP list.
+
+P2b-2 GECKO_TOS adapter — IN PROGRESS 26 Nov
+Done first: module code MNR -> REPAIR (owner 26 Nov): REPAIR_RUN 049-054 local, platform fd91ba3, docs 9283881. Azure: run 049-054 WITH the publish.
+P2b-2a TOS -> Repair (events in)
+- [x] Gecko.Tos.Contracts TosMessageTypes (ContainerGatedIn/Out, GateTransactionVoided, HoldPlaced/Released, ContainerSurveyed);
+      TOS SurveyEndpoints queues ContainerSurveyed (surveyId, containerVisitId, gate txn, box, branch, condition, grade,
+      serviceable, type, at, damage codes) in the survey's transaction
+- [x] Repair TosEventHandler (IOutboxHandler, runs in Gecko.Api where the TOS outbox is drained): only branches with an
+      ACTIVE GECKO_TOS depot profile + the tenant's GECKO_TOS connector; turns the TOS message into a canonical inbound
+      event (externalEventId TOS-{messageId}) and hands it to InboundProcessor -> Repair problems land in Repair's
+      exception queue, never block the TOS outbox (Revenue / Notification share it)
+- [x] InboundProcessor: GECKO_TOS facts = source GECKO_TOS (no connector id); data.sourceRef = TOS gate transaction id
+      (visit_event.source_event_ref) ; EQUIPMENT_SURVEYED applies condition / grade (cases come in P3);
+      EQUIPMENT_GATE_VOIDED (new inbound type): void of gate-in -> visit CANCELLED, of gate-out -> visit reopened
+- [x] depot profile GECKO_TOS ensures the tenant's GECKO_TOS connector (ACTIVE, in-process)
+- [x] AddRepairTosSubscriptions in Gecko.Api — a no-op when ConnectionStrings:RepairApp is missing (Azure has no gecko_repair yet)
+- [x] Repair tests 39/39, TOS survey/gate/outbox 17/17, Architecture 48/48 — committed 81f2695 (26 Nov)
+P2b-2b Repair -> TOS (ITosRepairOutcome: place / release hold with ReleaseSource REPAIR, set condition / grade;
+      AddTosRepairOutcome in the Repair host; REQUESTED mirrors at GECKO_TOS depots applied in-process)
+- [x] gecko_tos run 055 (hold source REPAIR); Repair tests 40/40, Architecture 48/48 — committed (see git log, 26 Nov)
+
+P2b-3 EDI hand-off + PortHub watch — CHANGED by owner 26 Nov
+Owner: "create a configuration section only, and throw all the EDI related information to a database; we have another
+module for EDI which picks up the pending jobs from various modules and ships them to the parties via sftp, email or other
+means". So Repair builds NO SFTP / CSV transport and adds NO SSH.NET package.
+- [ ] read the EDI module (D:/SHARMA/PROJECT/gecko/EDI/app.gecko-api): its pending-job intake (table / contract, job
+      fields, status values, which module writes what) [path fixed]
+- [ ] (old line, ignore:) pp.gecko-api): its pending-job intake (table / contract, job
+      fields, status values, which module writes what)
+- [ ] Repair: config section (per tenant / depot / owner: which events become EDI jobs, message format, partner) + write
+      pending EDI jobs in the EDI module's shape; SFTP_CSV / EDIFACT_VIA_EDI connector kinds = "hand to the EDI module"
+- [ ] PortHub watch source
