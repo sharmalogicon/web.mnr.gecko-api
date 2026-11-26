@@ -30,6 +30,9 @@
 -- Idempotent. Safe to re-run. Run as sysadmin or a member of gecko_system.
 -- ============================================================
 
+-- Module code: MNR until the rename of 2026-11-26 (REPAIR_RUN 049-054), REPAIR after. Every use below reads
+-- whichever lookup.module has (REPAIR wins), so this script is right before and after the rename and a re-run
+-- never brings MNR back.
 USE gecko_identity;
 GO
 
@@ -47,8 +50,8 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM lookup.module WHERE module_code = 'MNR' AND is_active = 1)
-    THROW 50500, 'MNR is not an active row of lookup.module — run 07_seed_data.sql first.', 1;
+IF NOT EXISTS (SELECT 1 FROM lookup.module WHERE module_code IN ('REPAIR', 'MNR') AND is_active = 1)
+    THROW 50500, 'Neither REPAIR nor MNR is an active row of lookup.module — run 07_seed_data.sql first.', 1;
 GO
 
 -- ============================================================
@@ -124,10 +127,10 @@ USING (VALUES
 ) AS s (permission_code, display_name, description)
    ON t.permission_code = s.permission_code
 WHEN MATCHED THEN UPDATE SET
-    module_code = 'MNR', display_name = s.display_name, description = s.description, is_active = 1
+    module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), display_name = s.display_name, description = s.description, is_active = 1
 WHEN NOT MATCHED THEN
     INSERT (permission_code, module_code, display_name, description)
-    VALUES (s.permission_code, 'MNR', s.display_name, s.description);
+    VALUES (s.permission_code, (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), s.display_name, s.description);
 PRINT CONCAT('>> repair permissions merged: ', @@ROWCOUNT);
 GO
 
@@ -144,7 +147,7 @@ GO
 -- ============================================================
 DECLARE @stray NVARCHAR(MAX) = (
     SELECT STRING_AGG(permission_code + ' (' + module_code + ')', ', ')
-    FROM iam.permission WHERE permission_code LIKE 'repair.%' AND module_code <> 'MNR');
+    FROM iam.permission WHERE permission_code LIKE 'repair.%' AND module_code <> (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC));
 IF @stray IS NOT NULL
 BEGIN
     DECLARE @m NVARCHAR(2048) = N'repair.* codes filed under another module: ' + @stray;
@@ -153,7 +156,7 @@ END
 GO
 
 SELECT module_code, COUNT(*) AS permissions, SUM(CAST(is_active AS INT)) AS active
-FROM iam.permission WHERE module_code = 'MNR' GROUP BY module_code;
+FROM iam.permission WHERE module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) GROUP BY module_code;
 GO
 
 INSERT INTO dbo.schema_version (script_name, description)

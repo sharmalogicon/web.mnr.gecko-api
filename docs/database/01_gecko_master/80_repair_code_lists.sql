@@ -26,6 +26,9 @@
 -- application logins).
 -- ============================================================
 
+-- Module code: MNR until the rename of 2026-11-26 (REPAIR_RUN 049-054), REPAIR after. Every use below reads
+-- whichever lookup.module has (REPAIR wins), so this script is right before and after the rename and a re-run
+-- never brings MNR back.
 USE gecko_master;
 GO
 
@@ -43,20 +46,20 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM lookup.module WHERE module_code = 'MNR' AND is_active = 1)
-    THROW 50690, 'MNR is not in lookup.module — run 13_module_vocabulary.sql first.', 1;
+IF NOT EXISTS (SELECT 1 FROM lookup.module WHERE module_code IN ('REPAIR', 'MNR') AND is_active = 1)
+    THROW 50690, 'Neither REPAIR nor MNR is in lookup.module — run 13_module_vocabulary.sql first.', 1;
 GO
 
 MERGE lookup.code_list_category AS t
 USING (VALUES
-    ('REPAIR_TRADE',               N'M&R workshop trade of a technician / labour cost rate (welder, painter, reefer technician ...)', 'MNR', 1, NULL),
-    ('UNIT_TEST_TYPE',          N'Periodic test or certificate of a container (tank 2.5 / 5 year, CSC, ATP ...)',                  'MNR', 0, NULL),
-    ('CLASS_SOCIETY',           N'Classification society or approved inspection body',                                             'MNR', 1, NULL),
-    ('CLEANING_TYPE',           N'Kind of container cleaning job',                                                                 'MNR', 1, NULL),
-    ('CLEANING_BAY_CAPABILITY', N'What a cleaning bay is equipped to do',                                                          'MNR', 1, NULL),
-    ('MATERIAL_CATEGORY',       N'Group of M&R materials and parts',                                                               'MNR', 1, NULL),
-    ('MODIFICATION_TYPE',       N'Kind of container modification',                                                                 'MNR', 1, NULL),
-    ('INCIDENT_TYPE',           N'Kind of M&R emergency or incident',                                                              'MNR', 1, NULL)
+    ('REPAIR_TRADE',               N'M&R workshop trade of a technician / labour cost rate (welder, painter, reefer technician ...)', (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('UNIT_TEST_TYPE',          N'Periodic test or certificate of a container (tank 2.5 / 5 year, CSC, ATP ...)',                  (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 0, NULL),
+    ('CLASS_SOCIETY',           N'Classification society or approved inspection body',                                             (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('CLEANING_TYPE',           N'Kind of container cleaning job',                                                                 (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('CLEANING_BAY_CAPABILITY', N'What a cleaning bay is equipped to do',                                                          (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('MATERIAL_CATEGORY',       N'Group of M&R materials and parts',                                                               (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('MODIFICATION_TYPE',       N'Kind of container modification',                                                                 (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL),
+    ('INCIDENT_TYPE',           N'Kind of M&R emergency or incident',                                                              (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 1, NULL)
 ) AS s (category_code, description_en, owning_module, allows_tenant_values, legacy_vector_category)
    ON t.category_code = s.category_code
 WHEN MATCHED THEN UPDATE SET
@@ -151,7 +154,7 @@ GO
 SELECT c.category_code, c.allows_tenant_values, COUNT(v.code) AS global_values
 FROM lookup.code_list_category c
 LEFT JOIN lookup.code_list_value v ON v.category_code = c.category_code
-WHERE c.owning_module = 'MNR'
+WHERE c.owning_module = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC)
 GROUP BY c.category_code, c.allows_tenant_values
 ORDER BY c.category_code;
 GO

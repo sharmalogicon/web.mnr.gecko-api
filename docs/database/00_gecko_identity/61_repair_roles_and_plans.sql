@@ -28,6 +28,9 @@
 -- Idempotent. Run as sysadmin or a member of gecko_system. Run after 60.
 -- ============================================================
 
+-- Module code: MNR until the rename of 2026-11-26 (REPAIR_RUN 049-054), REPAIR after. Every use below reads
+-- whichever lookup.module has (REPAIR wins), so this script is right before and after the rename and a re-run
+-- never brings MNR back.
 USE gecko_identity;
 GO
 
@@ -77,9 +80,9 @@ GO
 -- ============================================================
 MERGE subscription.[plan] AS t
 USING (VALUES
-    ('MNR', 'STARTER',      N'Essentials',   N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. One depot: cases, surveys with damage map, estimates (PDF approval), work orders, cleaning, PTI, charges to Revenue or export, standalone or Gecko TOS yard source.', 1,  300.00,  3000.00, 'THB', 1),
-    ('MNR', 'PROFESSIONAL', N'Professional', N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. Essentials + several depots, parts stock and purchasing, sublet and vendor bills, owner profiles and EDI hand-off, REST / webhook / CSV connectors, reports.', 2,  700.00,  7000.00, 'THB', 1),
-    ('MNR', 'ENTERPRISE',   N'Enterprise',   N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. Professional + vendor TOS connectors (Navis N4, OPUS, ContainerChain), public API and embeddable components, SSO, contractor mode, data residency.', 3, 1500.00, 15000.00, 'THB', 1)
+    ((SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 'STARTER',      N'Essentials',   N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. One depot: cases, surveys with damage map, estimates (PDF approval), work orders, cleaning, PTI, charges to Revenue or export, standalone or Gecko TOS yard source.', 1,  300.00,  3000.00, 'THB', 1),
+    ((SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 'PROFESSIONAL', N'Professional', N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. Essentials + several depots, parts stock and purchasing, sublet and vendor bills, owner profiles and EDI hand-off, REST / webhook / CSV connectors, reports.', 2,  700.00,  7000.00, 'THB', 1),
+    ((SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), 'ENTERPRISE',   N'Enterprise',   N'PLACEHOLDER PRICE - CONFIRM BEFORE QUOTING. Professional + vendor TOS connectors (Navis N4, OPUS, ContainerChain), public API and embeddable components, SSO, contractor mode, data residency.', 3, 1500.00, 15000.00, 'THB', 1)
 ) AS s (module_code, plan_code, display_name, description, tier_level, price_monthly, price_yearly, currency, is_public)
    ON t.module_code = s.module_code AND t.plan_code = s.plan_code AND t.deleted_at IS NULL
 WHEN MATCHED THEN UPDATE SET display_name = s.display_name, description = s.description
@@ -104,7 +107,7 @@ USING (
         ('ENTERPRISE',   'CASES', N'Repair cases', NULL, 'MONTH', 0),
         ('ENTERPRISE',   'USERS', N'Users',        NULL, 'MONTH', 0)
     ) AS s (plan_code, metric_code, display_name, limit_value, period, is_hard_limit)
-    JOIN subscription.[plan] p ON p.module_code = 'MNR' AND p.plan_code = s.plan_code AND p.deleted_at IS NULL
+    JOIN subscription.[plan] p ON p.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND p.plan_code = s.plan_code AND p.deleted_at IS NULL
 ) AS s
    ON t.plan_id = s.plan_id AND t.metric_code = s.metric_code AND t.deleted_at IS NULL
 WHEN NOT MATCHED THEN
@@ -113,7 +116,7 @@ WHEN NOT MATCHED THEN
 PRINT CONCAT('>> repair plan limits added: ', @@ROWCOUNT);
 GO
 
-IF (SELECT COUNT(*) FROM subscription.[plan] WHERE module_code = 'MNR' AND deleted_at IS NULL) < 3
+IF (SELECT COUNT(*) FROM subscription.[plan] WHERE module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND deleted_at IS NULL) < 3
     THROW 50511, 'MNR must have three plans (STARTER, PROFESSIONAL, ENTERPRISE).', 1;
 GO
 
@@ -136,15 +139,15 @@ END
 DECLARE @now DATETIMEOFFSET(7) = SYSUTCDATETIME() AT TIME ZONE 'UTC';
 
 INSERT INTO subscription.entitlement (tenant_id, branch_id, module_code, plan_id, status, billing_cycle, trial_ends_at, notes, created_at, updated_at)
-SELECT tn.tenant_id, b.branch_id, 'MNR', p.plan_id, 'TRIAL', 'MONTHLY', DATEADD(DAY, pl.trial_days, @now),
+SELECT tn.tenant_id, b.branch_id, (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC), p.plan_id, 'TRIAL', 'MONTHLY', DATEADD(DAY, pl.trial_days, @now),
        N'Repair (M&R) pilot (P0). Go-live fixed at the MVP (P8).', @now, @now
 FROM #pilot pl
 JOIN tenant.tenant tn ON tn.tenant_code = pl.tenant_code AND tn.deleted_at IS NULL
 JOIN tenant.branch b  ON b.tenant_id = tn.tenant_id AND b.branch_code = pl.branch_code AND b.deleted_at IS NULL
-JOIN subscription.[plan] p ON p.module_code = 'MNR' AND p.plan_code = pl.plan_code AND p.deleted_at IS NULL
+JOIN subscription.[plan] p ON p.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND p.plan_code = pl.plan_code AND p.deleted_at IS NULL
 WHERE NOT EXISTS (SELECT 1 FROM subscription.entitlement e
                   WHERE e.tenant_id = tn.tenant_id AND e.branch_id = b.branch_id
-                    AND e.module_code = 'MNR' AND e.deleted_at IS NULL);
+                    AND e.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND e.deleted_at IS NULL);
 PRINT CONCAT('>> repair pilot entitlements added: ', @@ROWCOUNT);
 GO
 
@@ -180,19 +183,19 @@ CREATE TABLE #grants (role_code VARCHAR(40) COLLATE DATABASE_DEFAULT NOT NULL, p
 INSERT INTO #grants (role_code, permission_code)
 SELECT r.role_code, p.permission_code
 FROM iam.permission p CROSS JOIN (VALUES ('REPAIR_MANAGER'), ('TENANT_OWNER')) r(role_code)
-WHERE p.module_code = 'MNR' AND p.is_active = 1;
+WHERE p.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND p.is_active = 1;
 INSERT INTO #grants (role_code, permission_code) VALUES ('REPAIR_MANAGER', 'revenue.tariff.view');
 
 -- OPS_MANAGER: everything except setup and integration configuration.
 INSERT INTO #grants (role_code, permission_code)
 SELECT 'OPS_MANAGER', p.permission_code FROM iam.permission p
-WHERE p.module_code = 'MNR' AND p.is_active = 1
+WHERE p.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND p.is_active = 1
   AND p.permission_code NOT IN ('repair.setup.manage', 'repair.integration.manage');
 
 -- VIEWER: every repair *.view code.
 INSERT INTO #grants (role_code, permission_code)
 SELECT 'VIEWER', p.permission_code FROM iam.permission p
-WHERE p.module_code = 'MNR' AND p.is_active = 1 AND p.permission_code LIKE '%.view';
+WHERE p.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND p.is_active = 1 AND p.permission_code LIKE '%.view';
 
 INSERT INTO #grants (role_code, permission_code) VALUES
     -- REPAIR_SURVEYOR
@@ -282,7 +285,7 @@ SELECT DISTINCT e.tenant_id, rt.role_code, rt.display_name, rt.description, 1, r
 FROM subscription.entitlement e
 JOIN tenant.tenant tn ON tn.tenant_id = e.tenant_id AND tn.deleted_at IS NULL
 CROSS JOIN iam.role_template rt
-WHERE e.module_code = 'MNR' AND e.deleted_at IS NULL AND e.status IN ('TRIAL','ACTIVE','PAST_DUE')
+WHERE e.module_code = (SELECT TOP (1) m.module_code FROM lookup.module m WHERE m.module_code IN ('REPAIR', 'MNR') ORDER BY m.module_code DESC) AND e.deleted_at IS NULL AND e.status IN ('TRIAL','ACTIVE','PAST_DUE')
   AND rt.role_code IN ('REPAIR_MANAGER','REPAIR_SURVEYOR','REPAIR_ESTIMATOR','REPAIR_SUPERVISOR','REPAIR_TECHNICIAN','REPAIR_STOREKEEPER')
   AND rt.is_active = 1 AND rt.is_assignable = 1
   AND NOT EXISTS (SELECT 1 FROM iam.role r WHERE r.tenant_id = e.tenant_id AND r.role_code = rt.role_code AND r.deleted_at IS NULL);

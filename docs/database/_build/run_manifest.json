@@ -296,6 +296,42 @@
       "phase": "P2",
       "db": "gecko_repair",
       "src": "10_gecko_repair/23_container_number_any_format.sql"
+    },
+    {
+      "no": 49,
+      "phase": "P2",
+      "db": "gecko_identity",
+      "src": "00_gecko_identity/62_module_code_repair.sql"
+    },
+    {
+      "no": 50,
+      "phase": "P2",
+      "db": "gecko_master",
+      "src": "01_gecko_master/81_module_code_repair.sql"
+    },
+    {
+      "no": 51,
+      "phase": "P2",
+      "db": "gecko_tos",
+      "src": "09_module_rename/lookup_module_repair.sql"
+    },
+    {
+      "no": 52,
+      "phase": "P2",
+      "db": "gecko_revenue",
+      "src": "09_module_rename/lookup_module_repair.sql"
+    },
+    {
+      "no": 53,
+      "phase": "P2",
+      "db": "gecko_trucking",
+      "src": "09_module_rename/lookup_module_repair.sql"
+    },
+    {
+      "no": 54,
+      "phase": "P2",
+      "db": "gecko_notification",
+      "src": "09_module_rename/notification_source_repair.sql"
     }
   ]
 }
