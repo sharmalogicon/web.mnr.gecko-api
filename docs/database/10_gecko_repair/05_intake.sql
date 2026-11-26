@@ -130,7 +130,7 @@ BEGIN
         deleted_by              UNIQUEIDENTIFIER    NULL,
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_equipment_visit PRIMARY KEY CLUSTERED (equipment_visit_id),
-        CONSTRAINT ck_equipment_visit__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_equipment_visit__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_equipment_visit__category CHECK (equipment_category IS NULL OR equipment_category IN ('DRY','REEFER','TANK','FLAT','OPEN_TOP','BULK','VENTILATED','PLATFORM','OTHER')),
         CONSTRAINT ck_equipment_visit__owner_pair CHECK ((owner_party_id IS NULL AND owner_party_code IS NULL) OR (owner_party_id IS NOT NULL AND owner_party_code IS NOT NULL)),
         CONSTRAINT ck_equipment_visit__line_pair CHECK ((line_party_id IS NULL AND line_party_code IS NULL) OR (line_party_id IS NOT NULL AND line_party_code IS NOT NULL)),

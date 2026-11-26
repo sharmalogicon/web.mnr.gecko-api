@@ -21,7 +21,7 @@ Run-file labels drifted from doc 03: runs tagged P3 include the tariff (doc P4),
 | P11 Plug-in kit & contractor mode | 35–37 | repair 20 (no identity change) | 040–041 | DONE (webhooks / API clients in P2) | not started |
 | P12 Dashboard, inquiry, reports | 38–39 | repair 21 audit + 22 rpt (16 views) | 042–045 | DONE | not started |
 
-Totals: database 13 of 13 phases done (P0–P12) + surcharge follow-up. 47 run files applied locally; nothing on Azure; committed on branch docs/repair-backend-db (not pushed).
+Totals: database 13 of 13 phases done (P0–P12) + surcharge follow-up + run 048 (container number any format, owner 26 Nov). 48 run files applied locally; nothing on Azure; committed on branch docs/repair-backend-db, PR #1 open.
 Objects: gecko_repair 88 tenant tables + 3 database-wide audit tables + 54 history tables + 16 rpt views; revenue +5 tables; master +8 code lists; identity +56 permissions, +6 roles, +1 plan.
 NEXT: database design done. Waiting for the owner: commit to git / docs v0.6 rename / backend code from P0 / Azure run. Later: audit retention-on script (trucking 35 pattern) once the archive worker runs.
 
@@ -125,4 +125,8 @@ Split in two scripts (audit is its own platform pattern):
 - [x] 12_est: est.estimate_line + container_repair_surcharge_id, price_source TARIFF/MANUAL/SURCHARGE (idempotent block after the table; local DB patched with the same block, RUN_LOG)
 - [x] verified (scratch verify_surcharge.sql, rolled back): 17 good / 0 BAD; NULL-trap scan clean on gecko_repair + gecko_revenue
 - [x] docs 01/02 surcharges now built; doc 02 §9 has runs 046–047; docx 01 + 02 rebuilt
-- [x] committed on branch docs/repair-backend-db: 15a856a (analysis docs v0.6), 73e2153 (database scripts); not pushed, not merged
+- [x] committed on branch docs/repair-backend-db: 15a856a (analysis docs v0.6), 73e2153 (database scripts); pushed, PR #1 open (https://github.com/sharmalogicon/web.mnr.gecko-api/pull/1), not merged
+
+## Container number any format (owner 26 Nov 2026) — DONE local
+- [x] the 11 container_no CHECKs accept 4–11 letters or digits, as TOS 28 / master 32 (sources 03 05 08 09 12 17 18 19 edited for fresh builds)
+- [x] 10_gecko_repair/23_container_number_any_format.sql = run 048 (drop + re-add, idempotent, THROW 50380 if an ISO check is left); run locally OK; Azure: runs with the rest

@@ -81,7 +81,7 @@ BEGIN
         deleted_by              UNIQUEIDENTIFIER    NULL,
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_survey PRIMARY KEY CLUSTERED (survey_id),
-        CONSTRAINT ck_survey__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_survey__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_survey__category CHECK (equipment_category IN ('DRY','REEFER','TANK','FLAT','OPEN_TOP','BULK','VENTILATED','PLATFORM','OTHER')),
         CONSTRAINT ck_survey__template CHECK ((checklist_template_id IS NULL AND template_code IS NULL AND template_version IS NULL)
             OR (checklist_template_id IS NOT NULL AND template_code IS NOT NULL AND template_version IS NOT NULL)),

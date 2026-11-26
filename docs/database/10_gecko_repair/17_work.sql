@@ -196,7 +196,7 @@ BEGIN
         -- Repair and modification work only runs on an approved estimate; rework is the depot's own cost.
         CONSTRAINT ck_work_order__estimate CHECK ((estimate_id IS NULL AND estimate_no IS NULL) OR (estimate_id IS NOT NULL AND estimate_no IS NOT NULL)),
         CONSTRAINT ck_work_order__estimate_required CHECK (wo_kind = 'REWORK' OR estimate_id IS NOT NULL),
-        CONSTRAINT ck_work_order__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_work_order__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_work_order__site CHECK (repair_site IN ('IN_HOUSE','VENDOR','MIXED')),
         CONSTRAINT ck_work_order__vendor_pair CHECK ((vendor_party_id IS NULL AND vendor_party_code IS NULL) OR (vendor_party_id IS NOT NULL AND vendor_party_code IS NOT NULL)),
         CONSTRAINT ck_work_order__vendor CHECK ((repair_site = 'VENDOR' AND vendor_party_id IS NOT NULL) OR (repair_site = 'IN_HOUSE' AND vendor_party_id IS NULL) OR repair_site = 'MIXED'),
@@ -523,7 +523,7 @@ BEGIN
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_write_back PRIMARY KEY CLUSTERED (write_back_id),
         CONSTRAINT ck_write_back__seq CHECK (sequence_no >= 1),
-        CONSTRAINT ck_write_back__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_write_back__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_write_back__route CHECK (route IN ('GECKO_TOS','CONNECTOR','STANDALONE')),
         CONSTRAINT ck_write_back__status CHECK (status IN ('PENDING','SENT','CONFIRMED','FAILED','SUPERSEDED')),
         -- Each route carries its own delivery reference once it has gone out.

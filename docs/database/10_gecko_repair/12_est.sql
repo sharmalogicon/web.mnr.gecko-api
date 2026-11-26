@@ -99,7 +99,7 @@ BEGIN
         deleted_by              UNIQUEIDENTIFIER    NULL,
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_estimate PRIMARY KEY CLUSTERED (estimate_id),
-        CONSTRAINT ck_estimate__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_estimate__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_estimate__category CHECK (equipment_category IN ('DRY','REEFER','TANK','FLAT','OPEN_TOP','BULK','VENTILATED','PLATFORM','OTHER')),
         CONSTRAINT ck_estimate__revision CHECK (revision_no >= 1 AND ((revision_no = 1 AND previous_estimate_id IS NULL) OR (revision_no > 1 AND previous_estimate_id IS NOT NULL))),
         CONSTRAINT ck_estimate__kind CHECK (estimate_kind IN ('REPAIR','SUPPLEMENTARY','MODIFICATION')),

@@ -71,7 +71,7 @@ BEGIN
         deleted_by              UNIQUEIDENTIFIER    NULL,
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_unit_profile PRIMARY KEY CLUSTERED (unit_profile_id),
-        CONSTRAINT ck_unit_profile__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_unit_profile__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_unit_profile__category CHECK (equipment_category IN ('DRY','REEFER','TANK','FLAT','OPEN_TOP','BULK','VENTILATED','PLATFORM','OTHER')),
         CONSTRAINT ck_unit_profile__size CHECK (size_ft IS NULL OR size_ft IN ('10','20','40','45','48','53')),
         CONSTRAINT ck_unit_profile__dims CHECK (

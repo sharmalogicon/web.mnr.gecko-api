@@ -365,7 +365,7 @@ BEGIN
         deleted_by              UNIQUEIDENTIFIER    NULL,
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_modification PRIMARY KEY CLUSTERED (modification_id),
-        CONSTRAINT ck_modification__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_modification__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_modification__owner_pair CHECK ((owner_party_id IS NULL AND owner_party_code IS NULL) OR (owner_party_id IS NOT NULL AND owner_party_code IS NOT NULL)),
         CONSTRAINT ck_modification__type CHECK (modification_type_code = UPPER(modification_type_code) COLLATE Latin1_General_100_CS_AS AND modification_type_code NOT LIKE '%[^A-Z0-9_]%'),
         CONSTRAINT ck_modification__estimate_pair CHECK ((estimate_id IS NULL AND estimate_no IS NULL) OR (estimate_id IS NOT NULL AND estimate_no IS NOT NULL)),
@@ -471,7 +471,7 @@ BEGIN
         CONSTRAINT ck_incident__geo CHECK ((latitude IS NULL AND longitude IS NULL)
             OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)),
         CONSTRAINT ck_incident__container_pair CHECK ((container_id IS NULL AND container_no IS NULL) OR (container_id IS NOT NULL AND container_no IS NOT NULL)),
-        CONSTRAINT ck_incident__container_no CHECK (container_no IS NULL OR container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_incident__container_no CHECK (container_no IS NULL OR (LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_incident__un_number CHECK (un_number IS NULL OR (is_hazmat = 1 AND un_number LIKE '[0-9][0-9][0-9][0-9]')),
         CONSTRAINT ck_incident__reporter CHECK (reported_by_user_id IS NOT NULL OR reporter_name IS NOT NULL),
         CONSTRAINT ck_incident__case_pair CHECK ((repair_case_id IS NULL AND case_no IS NULL) OR (repair_case_id IS NOT NULL AND case_no IS NOT NULL)),

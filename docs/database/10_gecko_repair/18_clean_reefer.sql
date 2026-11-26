@@ -174,7 +174,7 @@ BEGIN
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_cleaning_job PRIMARY KEY CLUSTERED (cleaning_job_id),
         CONSTRAINT ck_cleaning_job__case_pair CHECK ((repair_case_id IS NULL AND case_no IS NULL) OR (repair_case_id IS NOT NULL AND case_no IS NOT NULL)),
-        CONSTRAINT ck_cleaning_job__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_cleaning_job__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_cleaning_job__category CHECK (equipment_category IS NULL OR equipment_category IN ('DRY','REEFER','TANK','FLAT','OPEN_TOP','BULK','VENTILATED','PLATFORM','OTHER')),
         CONSTRAINT ck_cleaning_job__type CHECK (cleaning_type_code = UPPER(cleaning_type_code) COLLATE Latin1_General_100_CS_AS AND cleaning_type_code NOT LIKE '%[^A-Z0-9_]%'),
         CONSTRAINT ck_cleaning_job__tank_clean CHECK (cleaning_type_code <> 'TANK_CLEAN' OR (equipment_category IS NOT NULL AND equipment_category = 'TANK')),
@@ -423,7 +423,7 @@ BEGIN
         row_version             ROWVERSION          NOT NULL,
         CONSTRAINT pk_pti_job PRIMARY KEY CLUSTERED (pti_job_id),
         CONSTRAINT ck_pti_job__case_pair CHECK ((repair_case_id IS NULL AND case_no IS NULL) OR (repair_case_id IS NOT NULL AND case_no IS NOT NULL)),
-        CONSTRAINT ck_pti_job__container_no CHECK (container_no LIKE '[A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT ck_pti_job__container_no CHECK ((LEN(container_no) BETWEEN 4 AND 11 AND container_no NOT LIKE '%[^A-Z0-9]%' COLLATE Latin1_General_BIN)),
         CONSTRAINT ck_pti_job__refrigerant CHECK (refrigerant IS NULL OR (refrigerant = UPPER(refrigerant) COLLATE Latin1_General_100_CS_AS AND refrigerant LIKE 'R%' AND refrigerant NOT LIKE '%[^A-Z0-9]%')),
         CONSTRAINT ck_pti_job__level CHECK (pti_level IN ('PTI_1','PTI_2','PTI_3','FULL','SHORT')),
         CONSTRAINT ck_pti_job__set_point CHECK ((set_point_c IS NULL OR set_point_c BETWEEN -40 AND 40)

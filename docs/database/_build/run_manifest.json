@@ -290,6 +290,12 @@
       "phase": "P4",
       "db": "gecko_revenue",
       "src": "../../../database/gecko_revenue/08_rls_policy.sql"
+    },
+    {
+      "no": 48,
+      "phase": "P2",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/23_container_number_any_format.sql"
     }
   ]
 }
