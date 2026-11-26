@@ -11,6 +11,15 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
 - Gecko.Repair.Tests      integration + RLS tenant-isolation tests (TestDatabase)
 - (P2) Gecko.Repair.Connectors worker host
 
+## >>> NEXT STEPS (owner 26 Nov) — do in this order; if the session is full, continue in a new session from here
+1. [DONE 26 Nov] Pass on the Freight pass-3 results table (agent ran in worktree platform-freight, branch fix/freight-api-gaps; its report /
+   web.freight.gecko-api docs/backend-analysis/TODO.md section "UI pass-3 backend fixes").
+2. [DONE 26 Nov: P3a 55adfd6, P3b da036f1, P3c 7abeee6; Repair tests 46/46, solution 0/0, Architecture 48/48] Re-scaffold RepairDbContext (command in RepairDbContext.Partial.cs, now incl. mcase / survey / doc tables), build P3
+   (dotnet build Gecko.Platform.slnx -m:2 -nodeReuse:false -p:UseSharedCompilation=false), fix the build, run Gecko.Repair.Tests,
+   commit P3a (cases), P3b (surveys), P3c (attachments / marks / PDF) SEPARATELY. Never build while another build runs.
+3. NEXT: P4 (plan at the end of this file) — start it in a NEW session (26 Nov session context was full).
+   Note: scaffolding needs the project to build — stash unbuilt code that uses new entities first (git stash -u), scaffold, pop.
+
 ## P0 Foundation (doc 03 P0) — DONE, committed ac3bcbe (26 Nov)
 - [x] study Fleet P0 pattern (host, module, contracts, support, access, setup, number series, tests, architecture tests)
 - [x] create the 4 projects + add to Gecko.Platform.slnx (Host + /Modules/Repair/ folders)
@@ -122,11 +131,80 @@ P2b-2b Repair -> TOS (ITosRepairOutcome: place / release hold with ReleaseSource
 P2b-3 EDI hand-off + PortHub watch — CHANGED by owner 26 Nov
 Owner: "create a configuration section only, and throw all the EDI related information to a database; we have another
 module for EDI which picks up the pending jobs from various modules and ships them to the parties via sftp, email or other
-means". So Repair builds NO SFTP / CSV transport and adds NO SSH.NET package.
-- [ ] read the EDI module (D:/SHARMA/PROJECT/gecko/EDI/app.gecko-api): its pending-job intake (table / contract, job
-      fields, status values, which module writes what) [path fixed]
-- [ ] (old line, ignore:) pp.gecko-api): its pending-job intake (table / contract, job
-      fields, status values, which module writes what)
-- [ ] Repair: config section (per tenant / depot / owner: which events become EDI jobs, message format, partner) + write
-      pending EDI jobs in the EDI module's shape; SFTP_CSV / EDIFACT_VIA_EDI connector kinds = "hand to the EDI module"
-- [ ] PortHub watch source
+means". So Repair builds NO SFTP / CSV / EDIFACT transport and adds NO SSH.NET package.
+Checked 26 Nov: the database already does exactly this (decision Q22, 10_gecko_repair/14_exch.sql): exch.edi_outbound
+(Repair writes a canonical snapshot READY; the EDI service moves it PICKED -> SENT -> ACKED / FAILED) and exch.edi_inbound
+(EDI service writes owner replies; Repair applies NEW -> APPLIED / EXCEPTION); role gecko_edi (no member until the EDI
+phase); configuration = config.owner_profile.approval_channel = EDI. The GECKO EDI service (EDI/gecko-edi-service, Go)
+has no tables yet, so there is no other intake contract to match. => the EDI hand-off is BUILT IN P5 with estimates
+(it carries estimate revisions). Nothing for P2b.
+- [x] EDI decision recorded; no transport for SFTP_CSV / EDIFACT_VIA_EDI (dispatcher answers "no transport" = FAILED)
+- [ ] PortHub watch source — DEFERRED 26 Nov (doc 05 puts it "Phase 1 (after P2)"). Open questions for the owner: PortHub
+      deliveries are drained in Gecko.Trucking.Api (live on Azure) and Trucking's PortEventDeliveredHandler takes every
+      delivery — a Repair watch needs that handler to skip watch ids it does not own; and what a terminal fact means for a
+      depot (a terminal GATE_IN is not the depot's gate-in; EMPTY_RETURN_DEPOT = pre-advice?).
+
+## P3 Cases, surveys & damage marking (doc 03 P3) — PLANNED 26 Nov (code waits for the Freight pass-3 build: one build at a time)
+Tables: mcase.repair_case / case_event (08), survey.survey / survey_item / survey_damage (09), doc.attachment / damage_mark (10).
+P3a cases
+- [x] re-scaffold + mcase.*, survey.*, doc.* (7 tables)
+- [x] BUILT + COMMITTED (see NEXT STEPS) (26 Nov, waiting for the Freight agent's build): Application/Cases/RepairCases.cs, Endpoints/Cases/
+      CaseEndpoints.cs, VisitIntake damage hook (gate-in + condition), RepairModule (RepairCases, MapCaseEndpoints),
+      Tests/Api/CaseTests.cs (3), WipeIntakeAsync += mcase + LKR01 settings. Code assumes scaffold names RepairCase / CaseEvent
+      (DbSets RepairCases / CaseEvents) — fix any naming the scaffold differs on.
+- [ ] Application/Cases/RepairCases: Open (USER / GATE_SURVEY / CONDITION_RULE / API; one OPEN case per visit; case_no REPAIR_CASE;
+      container + iso + category + owner / user parties from the visit or the registry; unit profile link; SLA estimate due =
+      opened + SLA_ESTIMATE_HOURS_<priority>), status machine OPEN -> ESTIMATING -> AWAITING_APPROVAL -> APPROVED -> IN_REPAIR ->
+      COMPLETED -> CLOSED; DECLINED / AS_IS / SCRAP / CANCELLED terminal (closed_at, reason); REOPENED; priority change
+      recomputes SLA; every change = case_event (catalogue in 08 header)
+- [ ] auto-open: AUTO_OPEN_CASE_ON_GATE_DAMAGE (default true) — a gate-in / survey / condition fact with a damaged condition
+      (ContainerConditionRef.IsDamaged) opens a DAMAGE case GATE_SURVEY with source_survey_ref + inbound_event_id
+      (VisitIntake hook, idempotent per visit)
+- [ ] endpoints /cases: list (?status, containerNo, branchId, kind, overdue), get (+timeline, surveys, holds), POST open,
+      PUT priority / remarks, POST {id}/cancel | close | decline | as-is | scrap | reopen; perms repair.case.view / manage
+P3b surveys
+- [x] BUILT + COMMITTED (see NEXT STEPS) (26 Nov): Application/Surveys/RepairSurveys.cs (create DRAFT from the ACTIVE checklist, answers + IICL
+      verdict LESSOR > TENANT > IICL6, damage lines CEDEX-checked or description, cm from INCH depots, complete -> visit condition /
+      grade + case SURVEYED (+ auto damage case), cancel, supersede, CopyYardSurveyAsync YARD_SYSTEM), Endpoints/Surveys/
+      SurveyEndpoints.cs (/surveys ...), InboundProcessor EQUIPMENT_SURVEYED copies the yard survey (InboundFacts SurveyType,
+      IsServiceable, Damages + InboundDamage; code maps LOCATION / COMPONENT / DAMAGE / REPAIR), TOS ContainerSurveyed payload +=
+      damages[] (lineNo, codes, cm, qty, pre-existing, remarks), TosEventHandler maps them, Tests/Api/SurveyTests.cs (2),
+      WipeIntakeAsync += survey.* + TEST- IICL limits. Scaffold names assumed: Survey / SurveyItem / SurveyDamage.
+- [ ] copy the yard system's gate survey in (source YARD_SYSTEM, source_survey_ref, damage lines with source_damage_ref):
+      extend TOS ContainerSurveyed payload with damage lines (location, component, damage, repair, size, qty, pre-existing)
+- [ ] Repair surveys: create DRAFT (checklist template ACTIVE version for the category; SURVEY_TYPE code list), answers
+      (result, measurement -> IICL verdict from code.iicl_threshold, server-computed), damage lines (CEDEX validated with
+      RepairCodesAsync, or a description; cm stored, INCH shown per depot), complete (outcome, condition, grade, serviceable;
+      sets visit condition / grade via VisitIntake source REPAIR; case SURVEYED; damaged -> case if none), supersede
+      (new DRAFT copying the old, old -> SUPERSEDED on completion), cancel; REPAIR_SUR numbers; perms repair.survey.*
+P3c attachments, damage marks, survey PDF
+- [x] BUILT + COMMITTED (see NEXT STEPS) (26 Nov): Application/Documents/RepairAttachments.cs (IFileStore folder "repair", hash before store,
+      duplicate per record refused, content types per kind, 25 MB / video 200 MB, hide with reason, remove only while the survey
+      is DRAFT), DamageMarks.cs (POINT / RECT / POLYGON on the model version for the ISO, derived CEDEX location from
+      code.face_zone, label = line / question no, AUTO marks for yard-copied lines, copy-forward on supersede), SurveyPdf.cs
+      (QuestPDF via GeckoPdf, en / th labels, cm or inch, photos not hidden), Endpoints/Documents/DocumentEndpoints.cs
+      (/attachments, /damage-marks, /surveys/{id}/pdf; perms repair.survey.*), RepairSurveys uses DamageMarks,
+      Tests/Api/DocumentTests.cs (1; runs POST /standards/initialize on SCT-TEST), wipe += doc.*.
+- [ ] doc.attachment upload (AddGeckoFileStore, sha256 duplicate refusal, hide with reason), signed read links
+- [ ] doc.damage_mark (face, x, y, w, h | polygon on the model version; location from code.face_zone), copy-forward
+- [ ] survey PDF (QuestPDF) in the depot's document language
+- [ ] tests, commit each of P3a / P3b / P3c
+
+## P4 Repair tariff in Revenue (doc 03 P4) — PLANNED 26 Nov; code AFTER P3 builds (owner asked to continue; held back on
+## purpose: P3 is ~1,500 lines not yet compiled and Revenue is live on Azure)
+DB already built (local): gecko_revenue 80_repair_tariff (tariff.container_repair_rate REPAIR / SERVICE / LABOUR rows +
+container_repair_rate_tier bands), 82_repair_surcharge (PERCENT / FLAT, triggers, floor / cap), 81_repair_charge (P5/P6 billing).
+Schedules: the EXISTING tariff.schedule header with module_code = 'REPAIR' (was 'MNR' in the design; renamed 26 Nov, no rows existed);
+PUBLIC = depot standard, CONTRACT = a liner's / lessor's agreed tariff (customer party); currency, tax, validity, versions,
+approval come from the header flow Revenue already has.
+- [ ] re-scaffold RevenueDbContext + tariff.container_repair_rate / _rate_tier / container_repair_surcharge
+- [ ] Platform API endpoints /api/revenue/repair-tariffs: schedules (reuse the schedule create / approve / version flow, module
+      REPAIR), rows CRUD by kind (REPAIR rows CEDEX-checked through IMasterDataReferences.RepairCodesAsync; SERVICE rows charge
+      codes of module REPAIR; LABOUR rows per trade REPAIR_TRADE), tiers, surcharges; entitlement REPAIR or REVENUE (doc 03 §3.2:
+      an M&R-only tenant maintains its repair tariff)
+- [ ] Gecko.Revenue.Contracts IContainerRepairRating.PriceAsync(branch, payer party, at, category, size, lines[CEDEX keys + sizes
+      + qty | service charge code]) -> per line hours, labour rate, labour, material, service, total, source rate + tier,
+      MANUAL when no rate; surcharges per estimate / line; CONTRACT (party) beats PUBLIC; in force at the date
+- [ ] AddRevenueContainerRepairRating (Revenue, read-only slice) for the Repair host
+- [ ] tests (Revenue.Tests: rows / tiers / surcharges / pricing order; Repair.Tests: the contract from the Repair host), commit
+
