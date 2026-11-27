@@ -80,7 +80,22 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    Repair 67/67, Architecture 48/48. P9 COMPLETE (no new DB run: 036/037 were run 25 Nov).
    P9c OPEN for owner: no nightly job placing a CSC_EXP / test-due hold on expired boxes (gap analysis "expired boxes must not be released");
    no reminder notifications.
-   NEXT: owner picks P10 (vendor rate cards / bills, modifications, incidents — runs 038/039 done locally).
+   P10 split: P10a vendor cost cards, P10b vendor bills, P10c modifications, P10d incidents (vend/mods/incident scaffolded; runs 038/039
+   were run 25 Nov).
+   P10a+b DONE 27 Nov: /vendor-rate-cards (REPAIR_VRC; tenant-wide cards numbered at the first depot by branch code): DRAFT header + PUT
+   /lines (REPAIR rows keyed like the sell tariff or SERVICE rows by charge code; unit cost = hours x rate + material) -> submit -> approve
+   (maker-checker; an approved card in force for the same vendor + scope ends the day before; a later one is refused) / reject / cancel;
+   GET /lookup (card in force, depot card before tenant card, most specific row first). Sublets: QuotedCost optional, VendorRateLineId +
+   Quantity price it (row of an approved card in force, same vendor, depot currency); sublet DTO shows vendorRateLineId / vendorBillId.
+   /vendor-bills (REPAIR_VBL; vendor invoice no. once per vendor): lines pay DONE sublets (expected = actual cost), POSTED receipt lines
+   (line amount) or OTHER; matched on every save against VENDOR_BILL_MATCH_TOLERANCE_PCT (MATCHED / WITHIN_TOLERANCE / OVER_TOLERANCE /
+   NO_SOURCE); due date from the card's credit days; submit: MATCHED -> APPROVED by the system, VARIANCE -> PENDING_APPROVAL -> approve
+   (VENDOR_BILL policy permission, maker-checker) / reject; dispute (DRAFT, DISPUTED; re-save re-matches); cancel frees sublets / receipt
+   lines (lines soft-deleted); sublets mirror MATCHED / DISPUTED / NOT_BILLED; POST /export (APPROVED -> EXPORTED, batch VBX-...) + GET
+   /exports/{batchRef} CSV (one row per line). Repair 68/68, Architecture 48/48.
+   P10a/b OPEN for owner: tiers_json not used (flat unit cost); CEDEX codes on cost rows not checked against master; card EXPIRED status
+   not set by a job (inForce computed); SAP B1 export later; no sublet margin report yet ("sublet margin per case" -> reporting).
+   NEXT: P10c modifications.
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
