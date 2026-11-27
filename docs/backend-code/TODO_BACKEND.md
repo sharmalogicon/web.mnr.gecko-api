@@ -95,7 +95,18 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    /exports/{batchRef} CSV (one row per line). Repair 68/68, Architecture 48/48.
    P10a/b OPEN for owner: tiers_json not used (flat unit cost); CEDEX codes on cost rows not checked against master; card EXPIRED status
    not set by a job (inForce computed); SAP B1 export later; no sublet margin report yet ("sublet margin per case" -> reporting).
-   NEXT: P10c modifications.
+   P10c DONE 27 Nov (a40cba0): /modifications (REPAIR_MOD) on a case, or a MODIFICATION case opened for the visit: PROPOSED -> /estimate
+   (DRAFT MODIFICATION estimate, priced / sent / owner-approved as usual) -> class-submit (society) -> class-approve (ref) -> approve (estimate
+   APPROVED, class passed) -> start (MODIFICATION work order; work orders now accept kind MODIFICATION, tasks from the MODIFICATION estimate)
+   -> complete (work order COMPLETED) -> certify (certificate no., data plate); reject / cancel with reason; case milestones.
+   P10d DONE 27 Nov: /incidents (REPAIR_EMG, INCIDENT_TYPE, severity): OPEN -> on-site -> contained -> close (resolution, root cause,
+   response cost; chargeable call-out billed READY item source INCIDENT to billToPartyCode at the SERVICE rate of calloutChargeCode or
+   CALLOUT_CHARGE_CODE, default EMERGENCY) / cancel (reason); severity, notes, responders joined/left; every step on the append-only
+   timeline; /case opens a DAMAGE case for the box in the depot; ?open=true board critical first. ServiceCharges takes an explicit
+   payer / charge code and no visit. Solution 0 warnings, Repair 70/70, Architecture 48/48. P10 COMPLETE (no new DB run).
+   P10c/d OPEN for owner: no notification to the depot manager on a CRITICAL incident (Notification module hook); EMERGENCY / PTI
+   charge codes missing for SCT-TEST (and likely SCT / KORAKIT); modification certificate not printed; incident photos via doc.attachment later.
+   NEXT: owner picks P11 (client depot / contractor mode, plug-in kit — run 040/041 done locally).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
