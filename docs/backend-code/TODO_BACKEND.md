@@ -106,7 +106,17 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    payer / charge code and no visit. Solution 0 warnings, Repair 70/70, Architecture 48/48. P10 COMPLETE (no new DB run).
    P10c/d OPEN for owner: no notification to the depot manager on a CRITICAL incident (Notification module hook); EMERGENCY / PTI
    charge codes missing for SCT-TEST (and likely SCT / KORAKIT); modification certificate not printed; incident photos via doc.attachment later.
-   NEXT: owner picks P11 (client depot / contractor mode, plug-in kit — run 040/041 done locally).
+   P11 (backend core) DONE 27 Nov: config.client_depot scaffolded; /setup/client-depots (repair.client_depot.manage): a branch becomes a client's
+   depot (DRAFT; one per branch; country / time zone / currency from the depot profile; intake PORTAL / EMAIL / CONNECTOR(IN|BOTH), report
+   PORTAL / NONE / EMAIL / WEBHOOK / CONNECTOR(OUT|BOTH), each with exactly its reference; estimate route; bill-to CLIENT_DEPOT or OWNER
+   only when ownerBillingAllowed) -> activate (tenant REPAIR_TENANT_KIND = REPAIR_CONTRACTOR) / suspend / resume / end. At an ACTIVE client
+   depot: estimate charges and service charges (cleaning, PTI, incident) bill the client party; outbound events in its report set go to its
+   report connector too. New outbound producers: CASE_OPENED (case opened) and ESTIMATE_APPROVED / ESTIMATE_REJECTED (owner decision).
+   UnitDueTests fixed (UTC day when no branch). Repair 71/71, Architecture 48/48.
+   P11 OPEN (not built): WORK_REQUESTED intake (inbound event -> case at the client depot, EMAIL router), EMAIL status reports, estimate
+   route OWNER_ON_BEHALF behaviour, client guest access (Identity counterparty), embeddable web components, deep links, OIDC/SAML SSO,
+   white-label (UI / Identity work); tariff_schedule_id per client not used in pricing yet.
+   NEXT: P11 rest above, or owner picks P12 (audit / reports — runs 042-045 done locally).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
