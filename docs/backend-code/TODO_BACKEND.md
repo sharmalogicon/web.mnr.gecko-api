@@ -52,7 +52,19 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    DB: REPAIR_RUN 056 (gecko_master SURVEY_TYPE POST_REPAIR) local done; AZURE: run 056 with the publish.
    P8 OPEN for owner: no vendor bill matching yet (bill_match_status stays NOT_BILLED); no OT labour rate use (ot_cost_per_hour kept);
    sublets in the depot currency only; a FAILED GECKO_TOS report is put right in TOS (no retry endpoint yet).
-   NEXT: owner picks P9.
+   P9 (cleaning, PTI, tank tests) split: P9a cleaning, P9b PTI, P9c test / certificate due list.
+   P9a DONE 27 Nov: clean.* + reefer.* scaffolded. /cleaning/bays (capabilities = CLEANING_BAY_CAPABILITY, hazmat, food grade, state;
+   OCCUPIED only by a running job). /cleaning/jobs (REPAIR_CLN): for a visit IN_DEPOT (or a case's visit); standard steps per
+   CLEANING_TYPE; QUEUED -> assign (bay must fit: type capability, hazmat residue, food grade, reefer) -> start (bay OCCUPIED) <-> pause
+   -> complete (all steps done/skipped; bay freed) -> inspect PASS -> certify (cert no. default <jobNo>-C; billed READY item source
+   CLEANING at the CLEANING_CHARGE_CODE (default WASHING) SERVICE rate of the REPAIR tariff for requester / owner / line; no rate = not
+   billed, POST /bill later; CLEANING_COMPLETED outbound; case milestone) / FAIL -> ASSIGNED re-clean. Steps start/done/skip; chemicals
+   STOCK (posted ISS doc for the cleaning job, WMA) or DIRECT (price + reason), reversal (RTN doc back at issue cost). Labour = done steps'
+   minutes at the CLEANER labor_cost_rate. Certificate PDF (GET /certificate, en/th). AUTO_OPEN_CLEANING_ON_CL opens a WATER_WASH job
+   at gate-in / condition change. New settings CLEANING_CHARGE_CODE, PTI_CHARGE_CODE. Repair 64/64, Architecture 48/48.
+   P9a OPEN for owner: certified cleaning does not change the visit condition (CL -> AV) — the yard / user does; no cleaning SLA
+   settings (sla_due_at stays null); certificate rendered on request, not stored as an attachment; EFTCO ECD tank layout later.
+   NEXT: P9b PTI.
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
