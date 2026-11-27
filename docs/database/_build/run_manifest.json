@@ -338,6 +338,12 @@
       "phase": "P2",
       "db": "gecko_tos",
       "src": "09_module_rename/tos_hold_source_repair.sql"
+    },
+    {
+      "no": 56,
+      "phase": "P8",
+      "db": "gecko_master",
+      "src": "01_gecko_master/82_survey_type_post_repair.sql"
     }
   ]
 }

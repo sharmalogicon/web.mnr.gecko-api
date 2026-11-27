@@ -17,7 +17,47 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
 2. [DONE 26 Nov: P3a 55adfd6, P3b da036f1, P3c 7abeee6; Repair tests 46/46, solution 0/0, Architecture 48/48] Re-scaffold RepairDbContext (command in RepairDbContext.Partial.cs, now incl. mcase / survey / doc tables), build P3
    (dotnet build Gecko.Platform.slnx -m:2 -nodeReuse:false -p:UseSharedCompilation=false), fix the build, run Gecko.Repair.Tests,
    commit P3a (cases), P3b (surveys), P3c (attachments / marks / PDF) SEPARATELY. Never build while another build runs.
-3. NEXT: P4 (plan at the end of this file) — start it in a NEW session (26 Nov session context was full).
+3. [DONE 26 Nov] P4 (4607a3f). P5a/b DONE 26 Nov (950c093): owner profiles, estimates, depot approval, send (PDF / EDI
+   outbound / auto-approve), owner decisions; Repair 51/51, Revenue 243/243, Architecture 48/48.
+   P5c DONE 26 Nov (fcd2a72): EdiInbox (edi_inbound NEW -> APPLIED / EXCEPTION, canonical v1 reply payload {decision, scope,
+   approverName, decidedAt, rejectReason, lines[{lineNo, decision, amount}]}), /edi/inbound + apply + resolve, /estimates/{id}/edi/requeue,
+   /estimates/expire-due, EstimateJobs hosted in the Repair API (RepairSystem finds tenants, app-lock, Repair:EstimateJobs); Repair 54/54.
+   P5 is complete. Supplementary -> work-order extension comes with work orders (P8).
+   P6 DONE 26 Nov (831d175): billable items by owner trigger (ON_APPROVAL / ON_COMPLETION / by hand), releases per bill-to to Revenue
+   (IContainerRepairChargeIntake -> billing.container_repair_charge, invoices /api/revenue/container-repair/invoices) or exported
+   (CHARGES_READY + CSV), hold / cancel (invoiced = credit note in Revenue), job auto-release (AUTO_RELEASE_CHARGES); Repair 57/57.
+   P6 OPEN for owner: credit notes for M&R invoices (Revenue CreditNoteEndpoints knows TOS / TRUCKING / FLEET only); survey fees,
+   cleaning, PTI as billable sources come with their phases; depot profile request has no chargeExportConnectorId field yet
+   (export goes to webhooks; the column exists); invoice PDF / e-Tax for M&R invoices not wired.
+   P7 DONE 27 Nov (0822c98): parts & stock (part.* re-scaffolded, 15 tables). /parts/materials (+ pack units, supplier offers, stocking rules per
+   store), /parts/stores (+ bins, one default per depot), /parts/stock (+ /ledger), /parts/purchase-orders (DRAFT -> submit -> APPROVED or
+   PENDING_APPROVAL by PURCHASE_ORDER policy -> approve / reject (maker-checker) -> send -> PARTIAL / RECEIVED, close, cancel),
+   /parts/receipts (against PO lines, or direct up to DIRECT_RECEIPT_LIMIT; post = stock in at WMA, fxRate when the PO is in another
+   currency; reverse), /parts/stock-documents (ADJ incl. OPENING at cost, TRF, CNT, RTV; ADJ / CNT reaching a STOCK_ADJUSTMENT policy
+   wait for approval), /parts/reorder (+ /purchase-orders: drafts per store / supplier / currency). StockPosting = Fleet's WMA engine.
+   New series REPAIR_RTV (P7) and REPAIR_RTN (P8). Repair 60/60, Architecture 48/48.
+   P7 OPEN for owner: ISS / RTN and reservations need work orders (P8, DB CHECK needs work_order_id); the receipt's FX rate is kept in its
+   remarks only (no column); approval-policy amounts are compared without FX; a count's variance is taken against stock at posting.
+   P8 DONE 27 Nov: work orders (work.* re-scaffolded, 9 tables). /technicians (a tenant user, home depot, IN_HOUSE / CONTRACTOR, REPAIR_TRADE
+   skills); /work-orders: REPAIR from an APPROVED case (approved estimate lines -> tasks, damage marks copied; /tasks/sync for later
+   supplementaries) or REWORK of a COMPLETED one; PLANNED -> release -> IN_PROGRESS (first clock-on / task done; case IN_REPAIR) ->
+   hold / resume -> submit (AWAITING_QC) -> qc PASS (a COMPLETED POST_REPAIR survey; checker did not log labour) / FAIL (named tasks back)
+   -> complete (condition after; case COMPLETED, ON_COMPLETION billing) -> reopen (reason; report SUPERSEDED). Labour: clock-on / clock-off
+   (rounded up to LABOUR_ROUNDING_MINUTES), manual + reversal, cost = labor_cost_rate (branch, else tenant; none = 0). Parts: reservations,
+   ISS (fills a reservation) / RTN (at the job's cost, up to the net issued) stock documents. Sublets (WORK_ORDER_SUBLET policy, approve /
+   send / done / cancel). Costs rolled up (labour + material + sublet). Write-back by yard source: STANDALONE applied at once (CONFIRMED),
+   CONNECTOR outbound REPAIR_COMPLETED (SENT; PENDING if nothing takes it), GECKO_TOS outbox RepairCompleted -> RepairCompletedHandler ->
+   ITosRepairOutcome.ReportRepairCompletedAsync (new: condition / grade on the TOS stay + hold release) -> CONFIRMED or FAILED.
+   Repair API host drains the REPAIR outbox (Repair:Outbox:Enabled, PollSeconds; RepairSystem). Repair 62/62, Architecture 48/48.
+   DB: REPAIR_RUN 056 (gecko_master SURVEY_TYPE POST_REPAIR) local done; AZURE: run 056 with the publish.
+   P8 OPEN for owner: no vendor bill matching yet (bill_match_status stays NOT_BILLED); no OT labour rate use (ot_cost_per_hour kept);
+   sublets in the depot currency only; a FAILED GECKO_TOS report is put right in TOS (no retry endpoint yet).
+   NEXT: owner picks P9.
+   AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
+   OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
+   (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
+   damage-map picture not yet printed on the estimate PDF (line numbers only); a revision rejected / pending inside the depot is
+   CANCELLED on revise (DB rule internal_first forbids SUPERSEDED).
    Note: scaffolding needs the project to build — stash unbuilt code that uses new entities first (git stash -u), scaffold, pop.
 
 ## P0 Foundation (doc 03 P0) — DONE, committed ac3bcbe (26 Nov)
@@ -197,14 +237,22 @@ container_repair_rate_tier bands), 82_repair_surcharge (PERCENT / FLAT, triggers
 Schedules: the EXISTING tariff.schedule header with module_code = 'REPAIR' (was 'MNR' in the design; renamed 26 Nov, no rows existed);
 PUBLIC = depot standard, CONTRACT = a liner's / lessor's agreed tariff (customer party); currency, tax, validity, versions,
 approval come from the header flow Revenue already has.
-- [ ] re-scaffold RevenueDbContext + tariff.container_repair_rate / _rate_tier / container_repair_surcharge
-- [ ] Platform API endpoints /api/revenue/repair-tariffs: schedules (reuse the schedule create / approve / version flow, module
-      REPAIR), rows CRUD by kind (REPAIR rows CEDEX-checked through IMasterDataReferences.RepairCodesAsync; SERVICE rows charge
-      codes of module REPAIR; LABOUR rows per trade REPAIR_TRADE), tiers, surcharges; entitlement REPAIR or REVENUE (doc 03 §3.2:
-      an M&R-only tenant maintains its repair tariff)
-- [ ] Gecko.Revenue.Contracts IContainerRepairRating.PriceAsync(branch, payer party, at, category, size, lines[CEDEX keys + sizes
-      + qty | service charge code]) -> per line hours, labour rate, labour, material, service, total, source rate + tier,
-      MANUAL when no rate; surcharges per estimate / line; CONTRACT (party) beats PUBLIC; in force at the date
-- [ ] AddRevenueContainerRepairRating (Revenue, read-only slice) for the Repair host
-- [ ] tests (Revenue.Tests: rows / tiers / surcharges / pricing order; Repair.Tests: the contract from the Repair host), commit
+- [x] 26 Nov (same session, owner said continue): hand-mapped (Revenue convention, not re-scaffold) RevenueDbContext.ContainerRepair.cs
+- [x] Gecko.Revenue.Contracts IContainerRepairRating + Application/ContainerRepairRating.cs (CONTRACT > PUBLIC via VwScheduleEffectives,
+      most specific REPAIR row, bands, LABOUR default rate, surcharges by trigger); registered in AddRevenueModule +
+      AddRevenueContainerRepairRating (Repair host, no-op without RevenueApp)
+- [x] Endpoints/Tariffs/ContainerRepairTariffEndpoints.cs: /api/revenue/container-repair-tariffs/{scheduleId}/rates|surcharges (GET, PUT
+      replace on DRAFT) + POST /price-check. Revenue builds 0/0. NOT YET: tests, commit. (Name "container repair": /repair-rate-cards
+      is FLEET's workshop card.) FOLLOW-UP: Revenue routes need revenue.tariff.* — REPAIR-only tenants' roles lack them (owner).
+- [x] Schedules reuse the ordinary /api/revenue/tariffs flow with moduleCode REPAIR (26 Nov, next session): submit guard needs >= 1
+      container repair rate (ScheduleApprovalGuard), RateCount counts them, Revise copies rates / bands / surcharges and Delete of a
+      draft removes them (Endpoints/Tariffs/ContainerRepairTariffWriter.cs). Rate PUT now 400s what the DB CHECKs (LABOUR needs a time
+      band, no CEDEX on SERVICE / LABOUR, no trade / band / service price on REPAIR, one row per axes combination).
+- [x] IContainerRepairRating + AddRevenueContainerRepairRating (see above)
+- [x] tests: Revenue.Tests ContainerRepairTariffApiTests (3: validation / replace / frozen; contract > public, bands, labour default,
+      surcharges with cap and per line; revise copy + draft delete), cleanup + leak guard cover the 3 tables; Repair.Tests
+      ContainerRepairRatingTests (1: priced from the Repair host). Solution 0/0, Architecture 48/48, Repair 47/47.
+- [ ] OPEN (owner): entitlement REPAIR-only tenants (routes need revenue.tariff.*); SERVICE charge codes are not limited to module
+      REPAIR; LABOUR per trade not checked against REPAIR_TRADE; rows editable only in DRAFT (TOS tariffs also allow an approved
+      tariff effective today or later to be edited in place, owner 2026-11-01 — same rule for REPAIR?)
 
