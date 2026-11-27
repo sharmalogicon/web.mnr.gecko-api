@@ -74,7 +74,13 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    Shared ServiceCharges (cleaning + PTI billing). Repair 66/66, Architecture 48/48.
    P9b OPEN for owner: PTI_CHARGE_CODE default PTI does not exist as a charge code for SCT / KORAKIT — set the setting or add the code;
    pre-cool is not billed separately (SERVICE source); no ATP unit_test written by a PTI; power session is a reference only.
-   NEXT: P9c test / certificate due list.
+   P9c DONE 27 Nov: GET /units/expiring (?withinDays= 0-365 default 30, branchId= boxes in that depot now, testTypeCode=, overdueOnly=):
+   the latest unit_test per unit + type whose next due date is in the window or past (a later test replaces it), days left in the depot's
+   time zone, the box's IN_DEPOT visit. Recording tank / CSC / ATP tests stays P1 (/units/{id}/tests). Solution 0 warnings 0 errors,
+   Repair 67/67, Architecture 48/48. P9 COMPLETE (no new DB run: 036/037 were run 25 Nov).
+   P9c OPEN for owner: no nightly job placing a CSC_EXP / test-due hold on expired boxes (gap analysis "expired boxes must not be released");
+   no reminder notifications.
+   NEXT: owner picks P10 (vendor rate cards / bills, modifications, incidents — runs 038/039 done locally).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
