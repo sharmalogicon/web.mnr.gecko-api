@@ -64,7 +64,17 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    at gate-in / condition change. New settings CLEANING_CHARGE_CODE, PTI_CHARGE_CODE. Repair 64/64, Architecture 48/48.
    P9a OPEN for owner: certified cleaning does not change the visit condition (CL -> AV) — the yard / user does; no cleaning SLA
    settings (sla_due_at stays null); certificate rendered on request, not stored as an attachment; EFTCO ECD tank layout later.
-   NEXT: P9b PTI.
+   P9b DONE 27 Nov: /pti/jobs (REPAIR_PTI) for a REEFER visit IN_DEPOT (or a case's visit; one open PTI per visit): the tenant's ACTIVE
+   PRE_TRIP / REEFER checklist (owner's own first) becomes result lines (item code from the label key, PTI category mapped);
+   REQUESTED -> schedule (ACTIVE technician with REEFER_TECH) -> start -> hold/resume -> PUT /results (readings, expected range: a
+   reading outside cannot PASS; FAIL needs fault code or remarks; own lines by item code + label) -> complete PASS (every line PASS/NA;
+   certificate <ptiNo>-C) or FAIL (reason); labour hours at the REEFER_TECH rate + material + other; unit_profile last PTI (+ refrigerant);
+   billed READY item source PTI at the PTI_CHARGE_CODE SERVICE rate (PASS or FAIL; POST /bill later); PTI_COMPLETED outbound; case
+   milestone. POST /estimate after FAIL: DRAFT REPAIR estimate on the case (opens a PTI case when none). Certificate PDF (PASS only).
+   Shared ServiceCharges (cleaning + PTI billing). Repair 66/66, Architecture 48/48.
+   P9b OPEN for owner: PTI_CHARGE_CODE default PTI does not exist as a charge code for SCT / KORAKIT — set the setting or add the code;
+   pre-cool is not billed separately (SERVICE source); no ATP unit_test written by a PTI; power session is a reference only.
+   NEXT: P9c test / certificate due list.
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
