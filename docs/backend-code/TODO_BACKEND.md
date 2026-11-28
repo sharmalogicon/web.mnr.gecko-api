@@ -113,9 +113,28 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    depot: estimate charges and service charges (cleaning, PTI, incident) bill the client party; outbound events in its report set go to its
    report connector too. New outbound producers: CASE_OPENED (case opened) and ESTIMATE_APPROVED / ESTIMATE_REJECTED (owner decision).
    UnitDueTests fixed (UTC day when no branch). Repair 71/71, Architecture 48/48.
-   P11 OPEN (not built): WORK_REQUESTED intake (inbound event -> case at the client depot, EMAIL router), EMAIL status reports, estimate
-   route OWNER_ON_BEHALF behaviour, client guest access (Identity counterparty), embeddable web components, deep links, OIDC/SAML SSO,
-   white-label (UI / Identity work); tariff_schedule_id per client not used in pricing yet.
+   P11 REST (backend) DONE 28 Nov (no new DB run):
+   - Work requests (Application/Contractor/ClientWork.cs): only at an ACTIVE client depot. requestKind SURVEY / ESTIMATE / REPAIR (default)
+     -> DAMAGE case, CLEAN -> CLEANING, PTI, MODIFICATION, PERIODIC, ON_HIRE, OFF_HIRE; linked to the box's IN_DEPOT visit, else a case on
+     the container (registered if new; ownerPartyCode from the request). A box with an open case: WORK_REQUESTED on its timeline instead.
+     The same request ref twice changes nothing (client_ref = hash of client depot + ref). Three doors:
+     (1) WORK_REQUESTED on /integration/inbound/{connectorCode} — must be the depot's intake connector (else EXCEPTION INVALID);
+         facts requestKind, priority, remarks, sourceRef, ownerPartyCode;
+     (2) POST /cases/work-requests (repair.case.manage): staff key a request taken by phone / from the client's portal;
+     (3) POST /integration/email-intake (repair.integration.manage): the mail router posts each mail sent to a client depot's intake
+         alias (to -> client depot; container from the router or the subject / text; kind word in the subject; Message-ID = ref).
+   - E-mail status reports (report channel EMAIL): the reported events become outbox messages ClientDepotReportEmail (same transaction),
+     sent by ClientReportEmailHandler on the Repair host's REPAIR dispatcher through IEmailSender (new
+     NotificationModule.AddNotificationEmail: tenant SMTP relay, else Notification:Email; "Log" by default).
+   - Estimate route: DEPOT (default) = send goes to the client depot (owner EDI channel and auto-approve limit not used; history says so),
+     the decision is recorded as the client party's; OWNER_ON_BEHALF = as before. New outbound ESTIMATE_SUBMITTED on send (all depots).
+   - Client rate card: client depots billed to CLIENT_DEPOT price estimates with payer = the client party (its CONTRACT); SaveClientDepotRequest
+     takes tariffScheduleId + tariffScheduleNo (together) and a tariff other than that card leaves the lines unpriced with the reason.
+   - Tests: ClientDepotTests (2), IntegrationTests updated (WORK_REQUESTED no longer IGNORED). Repair 73/73, Architecture 48/48.
+   P11 OPEN: guest access for client users (Identity counterparty), embeddable web components, deep links, OIDC/SAML SSO, white-label
+   (Identity / UI work — not Repair backend); the mail router itself (a mailbox reader that calls /integration/email-intake); the rate
+   card id is not checked against Revenue (no schedule lookup contract); report e-mails are plain text in English; a retried report
+   mail may reach an address twice (at-least-once). AZURE: Repair host needs RepairSystem (outbox) and the Notification:Email settings.
    P12 (audit + reports) DONE 28 Nov (no new DB run; 21_audit + 22_rpt were run locally before):
    - Reports: Endpoints/Reports/ReportEndpoints.cs, GET /reports (library, 18) and /reports/{code}?format=json|csv|xlsx|pdf with branchId,
      from/to (period reports default this month, max a year), party, containerNo, status, flagged, days. Plain SQL over the rpt views
@@ -137,7 +156,7 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    temporal history, AuditTimeline) not built for Repair; depot local day for daily views (UTC days now); TOS ContainerRepairSummary
    feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
    audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
-   NEXT: P11 rest above, or owner picks the next phase.
+   NEXT: owner picks the next phase (P11 Identity / UI items above are not Repair backend).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
