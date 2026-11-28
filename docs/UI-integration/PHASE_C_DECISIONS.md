@@ -1,0 +1,67 @@
+# Phase C — owner decisions for the M&R UI integration (prepared 2026-11-28)
+
+Phase B found **621 rows** in 15 gap files (`gaps/`): 143 EXISTS · 298 RESHAPE · 75 MISSING · 66 UI-ONLY · 9 PHASE2 · 30 MISSING-SCREEN.
+Spot-checked against the OpenAPI (modifications have no PUT; cases have no notes route; the tariff price-check exists; the M&R invoice has
+no dueDate) — all as the agents said.
+
+Each question below has a **recommendation**. Answer "agree" or give your answer per number. **Part 1 blocks Phase D** (foundation and the
+first wiring batch); Part 2 can wait until that area's batch.
+
+## Already decided / in progress
+- Paging (G-M00-24/25, and the same finding in every group): **being built now** — 24 growing lists become `PagedResult` (page, pageSize ≤ 200,
+  includeTotal); 31 small lists stay arrays.
+- Screens follow the API model; prompts for the UI session; the mock answers like the API (2026-11-28).
+
+## Part 1 — decide before Phase D
+| # | Question (gap) | Recommendation |
+|---|---|---|
+| 1 | Staff "forgot password" (G-M00-07): self-service reset for staff? | **No** for go-live: drop the page, show "Ask your administrator" (admin resets, as TOS). |
+| 2 | Landing page `/` (G-M00-23) | Redirect: signed in → `/dashboard`, else `/login`. No marketing page. |
+| 3 | Notifications bell (G-M00-19) | **Hide** for go-live (no inbox in the Notification module yet). |
+| 4 | Global search (G-M00-18) | Container-number search only (cases / visits / units filters exist). A cross-record search later. |
+| 5 | Repair board columns (02) | Five columns: Assessment (OPEN + ESTIMATING) · Quoted (AWAITING_APPROVAL) · Approved · In repair · Completed; closed cases behind a filter. |
+| 6 | Severity vs priority (02) | Replace the UI's 4 severities with the API's NORMAL / URGENT / EXPRESS (they drive SLA due times). |
+| 7 | Work orders (02) | Own pages: `/work-orders` (list, detail with labour / parts / sublets / QC) and `/my-tasks` for technicians (tablet). 26 API routes have no screen today. |
+| 8 | Storage / yard map (05) | Replace with an **"In depot"** list (`/intake/visits`). Drop per-diem storage (the yard system bills it). No structured yard location for now. |
+| 9 | Billing layout (10) | `/billing` tabs: To bill · Releases · To invoice · Invoices · Credit notes (CHARGE_EXPORT depots see the first two). Payments / overdue: **drop** for phase 1 (collected in the customer's ERP). |
+| 10 | Tariff screens (11) | One **"Contract tariffs"** list (liners, lessors, customers: party-kind filter) + the **Standard tariff** (PUBLIC per depot / all depots) + **Vendor rate cards**. The UI's rate-cards and contracts pages merge into these. |
+| 11 | Contract without a row for a repair (11) — **your business rule** | Lean: fall back to the PUBLIC tariff **line by line**, marked on the line (price source STANDARD) — what depots expect and what the UI promised. Today the API leaves it unpriced. Backend change M. |
+| 12 | REPAIR-only tenants and tariff permissions (11, P4 OPEN) | Give the REPAIR roles `revenue.tariff.view / manage / approve` (identity script), else no tariff screen works for them. |
+| 13 | Where master data is kept (12) | Shared masters (customers, suppliers, damage / repair codes) in the master-data admin; M&R pages only for Repair standards (`/standards/*`). |
+| 14 | Roles page (12) | Assign the seeded REPAIR_* roles only for go-live; custom roles later. |
+| 15 | Equipment scope (04) | Containers only: drop gensets and chassis. Check digit: **warn**, do not block (TOS accepts any format). |
+| 16 | Who edits the container registry from M&R (04) | Master-data users only; M&R shows it read-only. |
+
+## Part 2 — decide at that area's batch (recommendations)
+| # | Area | Question | Recommendation |
+|---|---|---|---|
+| 17 | dashboard | Equipment-type donut / filter | Drop for go-live. |
+| 18 | dashboard | Survey counts, money tile | Survey: drop (case pipeline is enough). Money: drop. |
+| 19 | dashboard | Recent activity | Auditor-only (`/audit/activities`); hide for others. |
+| 20 | dashboard | One generic report viewer for the 18 reports | Yes — one page, drill-down target of the tiles. |
+| 21 | repair | Case notes ("Add Entry") | Add `POST/GET /cases/{id}/notes` like incidents (S). |
+| 22 | repair | Overhead and fixed 25 % margin | Drop; show sell (estimate) vs cost (work order) only. |
+| 23 | survey | Survey fee | Drop (surveys not billed). |
+| 24 | survey | Previous cargo of a tank | Phase 2. |
+| 25 | survey | PTI certificate | Move to the PTI job (server PDF). |
+| 26 | survey | "Conditional" outcome | NO_DAMAGE + remarks is enough. |
+| 27 | equipment | Per-box history route | Yes: one paged `/units/{id}/history` (M) instead of 5 calls. |
+| 28 | cleaning | Duration / price on the new-job form; bay ETA | Add a standard-steps route (S); price preview later; show scheduled / started + step progress, no ETA. |
+| 29 | cleaning | Photos; job sheet; bay set-up screen; CL → AV after certify | Photos: add owner type CLEANING_JOB (S). Job sheet: later. Bays under Settings. Condition: offer the change on certify (user confirms). |
+| 30 | modification | Comments; priority; attachments; certificate; early cost | Notes like incidents (S); use the case priority; owner type MODIFICATION (S); certificate PDF later; no early cost. |
+| 31 | emergency | Customer; report PDF; "Call for Backup"; photos; phone flow | Box owner shown from the visit; PDF later; notify the depot manager on CRITICAL (Notification); photos owner type INCIDENT (S); design `/emergency/new` mobile-first. |
+| 32 | parts | Description; categories; usage figures | Add `description` (S); tenant code list MATERIAL_CATEGORY in master data; usage computed on the page from the ledger. |
+| 33 | parts | Stores / bins / stock-document screens | Build with parts (opening stock needs them). |
+| 34 | billing | E-mail invoice; dueDate; M&R invoice PDF; credit shown in Repair | PDF + dueDate now (liners refuse invoices without the auth no.); e-mail later; show "credited" on the billable item (S). |
+| 35 | procurement | Menu; PO print / e-mail; billable-sources route; CSV target | Under Parts + a Vendor bills menu; "mark sent" for go-live; **approve** `GET /vendor-bills/billable` (needed); generic CSV. |
+| 36 | tariff | Edit APPROVED REPAIR rows in place | Yes, effective ≥ today, like TOS tariffs. |
+| 37 | tariff | Sales person / contacts; surcharge library; discounts; windows | Drop contacts (remarks); surcharges per tariff only; no discounts; after-hours windows as depot settings (later). |
+| 38 | tariff | Copy contract; end an approved tariff; storage fields; SPOT; vendor bands; Excel; in-house cost; owner profile pins schedule | Copy route (S) + end action (S); drop storage fields; no SPOT; vendor bands later; Excel Phase 2; in-house cost from labour rates in the simulator; owner profile does not pin. |
+| 39 | settings | Self-service profile; personal notifications; company edit; security; e-mail templates; API keys; client depots | `GET/PUT /auth/me/profile` (S); hide notifications; company read-only; drop security card; no templates; API keys by tenant admin (yes); client depots as a Settings tab. |
+| 40 | PTI | Three screens; order from equipment / case; fault codes; PTI_CHARGE_CODE; pre-cool / ATP | Build the 3 screens (tablet results grid); "Order PTI" buttons too; free-text fault codes; add the PTI charge code for SCT / KORAKIT; pre-cool / ATP gaps accepted for go-live. |
+
+## After your answers
+1. I write the confirmed decisions into the gap files (verdicts updated) and list the backend changes they create (each a batch item).
+2. Phase D starts with the **foundation prompt** for the UI session (API client, login + guard + refresh, problem handling, async repos,
+   mock = API shape), then area batches in this order: repair + work orders → survey → equipment / in-depot → cleaning / PTI → parts /
+   procurement → billing → tariff → modification / emergency → settings / dashboard.
