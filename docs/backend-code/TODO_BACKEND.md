@@ -116,7 +116,28 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    P11 OPEN (not built): WORK_REQUESTED intake (inbound event -> case at the client depot, EMAIL router), EMAIL status reports, estimate
    route OWNER_ON_BEHALF behaviour, client guest access (Identity counterparty), embeddable web components, deep links, OIDC/SAML SSO,
    white-label (UI / Identity work); tariff_schedule_id per client not used in pricing yet.
-   NEXT: P11 rest above, or owner picks P12 (audit / reports — runs 042-045 done locally).
+   P12 (audit + reports) DONE 28 Nov (no new DB run; 21_audit + 22_rpt were run locally before):
+   - Reports: Endpoints/Reports/ReportEndpoints.cs, GET /reports (library, 18) and /reports/{code}?format=json|csv|xlsx|pdf with branchId,
+     from/to (period reports default this month, max a year), party, containerNo, status, flagged, days. Plain SQL over the rpt views
+     (not scaffolded; tenant_id = @tenant + base-table RLS); branch scope = the repair.report.view grant (tenant-wide = roll-up).
+     CASE_BOARD (also the container case history: ?containerNo=), APPROVAL_AGING, DAMAGED_STOCK (flagged = ready-for-repair backlog),
+     ESTIMATE_CUT_RATE (+ _BY_OWNER), WO_MARGIN (+ _BY_OWNER), UNRELEASED_CHARGES, CHARGES_BY_CODE, REPEAT_DAMAGE (?days=, default 90),
+     WIP, CLEANING_DAILY, PTI_DAILY, CERTIFICATE_EXPIRY, CASE_ACTIVITY_DAILY, CONNECTOR_SLA, STOCK_POSITION, VENDOR_BILL_AGING.
+     GET /dashboard/kpis (?branchId=): rpt.vw_depot_kpi tiles per depot + their sum. 5,000-row cap with a message.
+   - Audit: audit.activity hand-mapped (MapAuditActivity); Application/Audit/RepairAudit.cs writes rows in the same save (tenant from the
+     record, so jobs work). Recorded: every case timeline event (CASE_* on the case; a milestone from an estimate / survey / WO /
+     cleaning / PTI / modification is that record's action with the case as parent), CHARGE_RELEASED, CHARGE_CANCELLED,
+     VENDOR_BILL_SUBMITTED / APPROVED / REJECTED / DISPUTED / CANCELLED / EXPORTED, REPORT_EXPORTED (each download).
+     /audit/activities (+ /export, /filters) = the platform auditor's search limited to module REPAIR (admin.audit.view); /audit/integrity
+     (+ verify, archives) = A7 on gecko_repair: AddAuditIntegrity("REPAIR", RepairSystem) on the Repair host (worker off in Development;
+     digests daily to the write-once audit store; archive copies closed months; retention stays OFF, owner 2026-11-16).
+   - Tests/Api/ReportTests.cs (1). audit.activity rows of SCT-TEST stay (append-only ledger).
+   P12 OPEN (owner): not audited yet: estimate line edits / approvals beyond the case milestones (the case event covers submit / decide),
+   stock documents, purchasing, setup / settings / client-depot changes, attachments; per-record history endpoint (old -> new from the
+   temporal history, AuditTimeline) not built for Repair; depot local day for daily views (UTC days now); TOS ContainerRepairSummary
+   feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
+   audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
+   NEXT: P11 rest above, or owner picks the next phase.
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);
