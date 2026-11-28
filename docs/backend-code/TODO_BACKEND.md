@@ -84,6 +84,11 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    Repair 67/67, Architecture 48/48. P9 COMPLETE (no new DB run: 036/037 were run 25 Nov).
    P9c OPEN for owner: no nightly job placing a CSC_EXP / test-due hold on expired boxes (gap analysis "expired boxes must not be released");
    no reminder notifications.
+   P9c expiry hold job DONE 28 Nov (platform bb3893a): Application/Units/ExpiredTestHolds + ExpiryHoldJob (Repair:ExpiryHolds, hourly, app-lock
+   repair-expiry-holds, ConnectionStrings:RepairSystem). Owner rules: latest test of ALL types overdue (depot day) or FAIL -> CSC_EXP hold via
+   VisitIntake.PlaceHoldAsync (source UNIT_TEST, mirrored to the yard); a user releases it (no auto release); released = not put back for what
+   it covered, a later due / failed test holds again. Settings EXPIRED_TEST_HOLD (true), EXPIRED_TEST_HOLD_CODE (CSC_EXP),
+   EXPIRED_TEST_HOLD_TYPES (ALL). No DB run. Repair 75/75. Still open: reminder notifications before a test falls due.
    P10 split: P10a vendor cost cards, P10b vendor bills, P10c modifications, P10d incidents (vend/mods/incident scaffolded; runs 038/039
    were run 25 Nov).
    P10a+b DONE 27 Nov: /vendor-rate-cards (REPAIR_VRC; tenant-wide cards numbered at the first depot by branch code): DRAFT header + PUT
