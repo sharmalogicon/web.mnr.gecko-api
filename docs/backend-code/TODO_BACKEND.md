@@ -141,7 +141,8 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
      (not scaffolded; tenant_id = @tenant + base-table RLS); branch scope = the repair.report.view grant (tenant-wide = roll-up).
      CASE_BOARD (also the container case history: ?containerNo=), APPROVAL_AGING, DAMAGED_STOCK (flagged = ready-for-repair backlog),
      ESTIMATE_CUT_RATE (+ _BY_OWNER), WO_MARGIN (+ _BY_OWNER), UNRELEASED_CHARGES, CHARGES_BY_CODE, REPEAT_DAMAGE (?days=, default 90),
-     WIP, CLEANING_DAILY, PTI_DAILY, CERTIFICATE_EXPIRY, CASE_ACTIVITY_DAILY, CONNECTOR_SLA, STOCK_POSITION, VENDOR_BILL_AGING.
+     WIP, CLEANING_DAILY, PTI_DAILY, CERTIFICATE_EXPIRY, CASE_ACTIVITY_DAILY, CONNECTOR_SLA, STOCK_POSITION, VENDOR_BILL_AGING
+     (daily rows are the depot's local day: see the follow-up note).
      GET /dashboard/kpis (?branchId=): rpt.vw_depot_kpi tiles per depot + their sum. 5,000-row cap with a message.
    - Audit: audit.activity hand-mapped (MapAuditActivity); Application/Audit/RepairAudit.cs writes rows in the same save (tenant from the
      record, so jobs work). Recorded: every case timeline event (CASE_* on the case; a milestone from an estimate / survey / WO /
@@ -151,10 +152,19 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
      (+ verify, archives) = A7 on gecko_repair: AddAuditIntegrity("REPAIR", RepairSystem) on the Repair host (worker off in Development;
      digests daily to the write-once audit store; archive copies closed months; retention stays OFF, owner 2026-11-16).
    - Tests/Api/ReportTests.cs (1). audit.activity rows of SCT-TEST stay (append-only ledger).
-   P12 OPEN (owner): not audited yet: estimate line edits / approvals beyond the case milestones (the case event covers submit / decide),
-   stock documents, purchasing, setup / settings / client-depot changes, attachments; per-record history endpoint (old -> new from the
-   temporal history, AuditTimeline) not built for Repair; depot local day for daily views (UTC days now); TOS ContainerRepairSummary
-   feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
+   P12 follow-up DONE 28 Nov: per-record audit trails (Endpoints/Audit/RecordAuditEndpoints.cs, the Trucking A5 pattern: audit.activity
+   merged with old -> new values from the temporal history): GET /cases/{id}/audit (with every action naming the case as parent:
+   estimates, surveys, WOs, cleaning, PTI, mods, charges), /estimates/{id}/audit, /work-orders/{id}/audit, /vendor-bills/{id}/audit,
+   /setup/client-depots/{id}/audit. Newly audited: SETTING_CHANGED (old -> new value), CLIENT_DEPOT_CREATED / CHANGED / ACTIVATED /
+   SUSPENDED / RESUMED / ENDED, ESTIMATE_INTERNAL_APPROVED / REJECTED (level, reason), ESTIMATE_APPROVED / PARTIALLY_APPROVED / REJECTED
+   (who decided, by which channel). Case-own steps are CASE_* whoever caused them (a status change made by an estimate is
+   CASE_STATUS_CHANGED on the estimate, parent the case); milestones keep their names (WORK_REQUESTED, SURVEYED ...).
+   Daily views: CAST(datetimeoffset AS DATE) is the date at the stored offset, and Repair stamps times on the depot clock, so the daily
+   buckets ARE the depot's local day already (the "UTC day" wording above was wrong); from / to compare those same dates.
+   P12 OPEN (owner): not audited yet: estimate line edits while DRAFT (the estimate history shows the totals), stock documents,
+   purchasing, attachments, number series / approval policies / owner profiles; no audit trail endpoint yet for stock documents, POs,
+   cleaning / PTI jobs (their actions show on the case trail); TOS ContainerRepairSummary feed reads vw_case_board later; report column
+   labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
    audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
    NEXT: owner picks the next phase (P11 Identity / UI items above are not Repair backend).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
