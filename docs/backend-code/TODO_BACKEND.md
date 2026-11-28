@@ -175,6 +175,9 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    the transaction it opened and re-adds the rows. Repair 74/74 (AuditLedgerTests), Revenue 243, Freight 33, Trucking 108, Architecture 48.
    PRE-EXISTING (same without ec9c1ef): TOS 17 fail (gate/cash tests "drawer already open" cascade after 3 value asserts; audit integrity
    digest files missing in the local file store), MasterData 5 fail (order-type delete still visible / real order-type codes).
+   FIXED 28 Nov: TOS 345/345 (stale SCT-TEST OPEN drawer from 25 Nov removed; 3 lost %TEMP% digest files restored from
+   audit.ledger_digest.digest_json, sha256 checked); MasterData 267/267 (platform 707525a: 2 tests still expected 404 for a deleted
+   order type; since 47c0187 it is 200 isDeleted).
    P12 OPEN: estimate line edits while DRAFT are not separate actions (the estimate trail shows the totals); TOS ContainerRepairSummary
    feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
    audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
