@@ -344,6 +344,12 @@
       "phase": "P8",
       "db": "gecko_master",
       "src": "01_gecko_master/82_survey_type_post_repair.sql"
+    },
+    {
+      "no": 57,
+      "phase": "P6",
+      "db": "gecko_revenue",
+      "src": "02_gecko_revenue/83_credit_note_source_repair.sql"
     }
   ]
 }

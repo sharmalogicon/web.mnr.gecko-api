@@ -29,6 +29,10 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    P6 OPEN for owner: credit notes for M&R invoices (Revenue CreditNoteEndpoints knows TOS / TRUCKING / FLEET only); survey fees,
    cleaning, PTI as billable sources come with their phases; depot profile request has no chargeExportConnectorId field yet
    (export goes to webhooks; the column exists); invoice PDF / e-Tax for M&R invoices not wired.
+   P6 credit notes DONE 28 Nov (platform 866b56a): /api/revenue/credit-notes credits an M&R invoice — source REPAIR (found by
+   billing.container_repair_invoice_line), VAT whole baht on the note like the invoice; invoice + container_repair_charge unchanged
+   (stays INVOICED). DB: REPAIR_RUN 057 (gecko_revenue 83_credit_note_source_repair, widens ck_credit_note__source) local done;
+   AZURE: run 057 with the publish. Not done: credit note PDF / e-Tax (none exists for any product yet); Repair does not show the credit.
    P7 DONE 27 Nov (0822c98): parts & stock (part.* re-scaffolded, 15 tables). /parts/materials (+ pack units, supplier offers, stocking rules per
    store), /parts/stores (+ bins, one default per depot), /parts/stock (+ /ledger), /parts/purchase-orders (DRAFT -> submit -> APPROVED or
    PENDING_APPROVAL by PURCHASE_ORDER policy -> approve / reject (maker-checker) -> send -> PARTIAL / RECEIVED, close, cancel),
