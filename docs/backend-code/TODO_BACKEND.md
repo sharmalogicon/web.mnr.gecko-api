@@ -161,10 +161,17 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    CASE_STATUS_CHANGED on the estimate, parent the case); milestones keep their names (WORK_REQUESTED, SURVEYED ...).
    Daily views: CAST(datetimeoffset AS DATE) is the date at the stored offset, and Repair stamps times on the depot clock, so the daily
    buckets ARE the depot's local day already (the "UTC day" wording above was wrong); from / to compare those same dates.
-   P12 OPEN (owner): not audited yet: estimate line edits while DRAFT (the estimate history shows the totals), stock documents,
-   purchasing, attachments, number series / approval policies / owner profiles; no audit trail endpoint yet for stock documents, POs,
-   cleaning / PTI jobs (their actions show on the case trail); TOS ContainerRepairSummary feed reads vw_case_board later; report column
-   labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
+   P12 open items DONE 28 Nov: audited STOCK_DOCUMENT_SUBMITTED / REJECTED / POSTED / CANCELLED (parent = the case when for one),
+   PURCHASE_ORDER_SUBMITTED / APPROVED / REJECTED / SENT / CANCELLED / CLOSED, GOODS_RECEIPT_POSTED / REVERSED (parent = the order),
+   FILE_ADDED / HIDDEN / SHOWN / REMOVED (an action of the record the file belongs to), OWNER_PROFILE_*, APPROVAL_POLICY_*,
+   NUMBER_SERIES_*. Trails: GET /parts/stock-documents/{id}/audit, /parts/purchase-orders/{id}/audit (with its receipts),
+   /parts/receipts/{id}/audit, /cleaning/jobs/{id}/audit, /pti/jobs/{id}/audit.
+   FIX: RepairDbContext.SaveChangesAsync writes new audit.activity rows as plain INSERTs after the rest of the save, in the same
+   transaction (the caller's or its own): EF batches 4+ new rows of one table as a MERGE, which the append-only ledger refuses
+   (Msg 37359) — an auto-approved estimate send hit it. PLATFORM NOTE (owner): the other modules map audit.activity the same way
+   (Gecko.Data MapAuditActivity, "plain INSERTs" assumed) and would fail the same way on a save with 4+ audit rows.
+   P12 OPEN: estimate line edits while DRAFT are not separate actions (the estimate trail shows the totals); TOS ContainerRepairSummary
+   feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
    audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
    NEXT: owner picks the next phase (P11 Identity / UI items above are not Repair backend).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
