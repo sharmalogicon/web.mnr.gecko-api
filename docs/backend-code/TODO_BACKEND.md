@@ -191,6 +191,9 @@ Projects (doc 03 §3.1, mirroring Gecko.Fleet*):
    feed reads vw_case_board later; report column labels English only. AZURE: run 21 + 91 BEFORE publishing (every audited save writes
    audit.activity); the gecko-audit container + AuditIntegrity settings as for the other modules; ConnectionStrings:RepairSystem.
    NEXT: owner picks the next phase (P11 Identity / UI items above are not Repair backend).
+   PAGING DONE 30 Nov (8509112, G-M00-24): 24 growing lists answer PagedResult (page, pageSize <= 200, includeTotal), unique order, in SQL; small
+   lists stay arrays. Ledger from/to cut in SQL by PostedAt.Date (.DateTime does not translate). Repair 102/102, Architecture 48/48. No DB run.
+   OPEN: server-side sort (G-M00-25).
    AZURE NOTE: the Repair API needs ConnectionStrings:RepairSystem for the job (else replies / expiry wait for the endpoints).
    OPEN for owner: PDF_EMAIL send only freezes the PDF (IEmailSender has no attachments; estimator mails it); no FX in gecko_master
    (tariff in another currency = unpriced line); owner_profile owner/user schedule ids not used (pricing picks the party's contract);

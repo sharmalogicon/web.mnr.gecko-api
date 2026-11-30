@@ -8,7 +8,7 @@ Each question below has a **recommendation**. Answer "agree" or give your answer
 first wiring batch); Part 2 can wait until that area's batch.
 
 ## Already decided / in progress
-- Paging (G-M00-24/25, and the same finding in every group): **being built now** — 24 growing lists become `PagedResult` (page, pageSize ≤ 200,
+- Paging (G-M00-24, and the same finding in every group): **DONE 2026-11-30** (platform 8509112; server-side sort G-M00-25 not built) — 24 growing lists are `PagedResult` (page, pageSize ≤ 200,
   includeTotal); 31 small lists stay arrays.
 - Screens follow the API model; prompts for the UI session; the mock answers like the API (2026-11-28).
 

@@ -9,10 +9,10 @@ Same method as Freight (`web.freight.gecko-api/docs/UI-features/handover/`), ada
 | Phase | Who | What | Status |
 |---|---|---|---|
 | A | backend | OpenAPI export + digests, UI inventory, this method | **done 2026-11-28** |
-| B | 5 agents, docs only | gap analysis per area → `gaps/<area>.md` | next |
-| C | owner | decide UI-only features (drop / build API) and the missing screens | — |
+| B | 5 agents, docs only | gap analysis per area → `gaps/<area>.md` | **done 2026-11-28** (621 rows) |
+| C | owner | decide UI-only features (drop / build API) and the missing screens | **waiting for the owner**: `PHASE_C_DECISIONS.md`, #1–16 block Phase D |
 | D | UI session, from prompts | foundation (API client, login, problems, async repos, mock) then area wiring in batches | — |
-| E | backend | fix confirmed API gaps in passes, re-export OpenAPI each time | — |
+| E | backend | fix confirmed API gaps in passes, re-export OpenAPI each time | paging **done 2026-11-30** (8509112): 24 lists, OpenAPI re-exported; sort (G-M00-25) not built |
 
 ## Inputs (Phase A)
 - `openapi/repair-api.json` (346 operations, 262 schemas) and `openapi/platform-api.json` (login, users, master data, Revenue container-repair
