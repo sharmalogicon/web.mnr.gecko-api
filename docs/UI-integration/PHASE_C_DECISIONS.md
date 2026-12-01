@@ -68,7 +68,7 @@ first wiring batch); Part 2 can wait until that area's batch.
 | B-03 | #11 | Contract without a row for a repair → PUBLIC line by line, price source STANDARD (Revenue rating, price-check, estimate line) | M | **BUILT 2026-12-01**: quote line `priceSource` CONTRACT / STANDARD + `scheduleNo`; estimate line `isStandardPrice`; same currency and tax basis only |
 | B-04 | #12 | `revenue.tariff.view / manage / approve` for REPAIR roles (identity script). Today: view for REPAIR_MANAGER and REPAIR_ESTIMATOR. Maker and approver must be different users | S | **DEFERRED** by the owner 2026-11-30 (`FUTURE_PERMISSIONS.md`) |
 | B-05 | #8 | `/intake/visits`: ownerPartyCode, conditionCode, hasHolds filters for "In depot" | S | **BUILT 2026-12-01**: `ownerPartyCode`, `conditionCode`, `hasHolds`. New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
-| B-06 | G-M00-35 | Status / priority enums in the OpenAPI (Freight's SchemaEnumAttribute) | M | open |
+| B-06 | G-M00-35 | Status / priority enums in the OpenAPI (Freight's SchemaEnumAttribute) | M | **BUILT 2026-12-01**: 246 enums, tested against the CHECK constraints; 422 documented |
 | B-07 | G-M00-25 | `sort` on the paged lists | M | **BUILT 2026-12-01**: `sort=field` / `-field` (one field, Freight form, unknown = 400). New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
 | B-08 | G-M00-32…34, -36, -37 | 204 on DELETE, file content types, documented 401 / 403 / 404 / 409 | M | **BUILT 2026-12-01**: Repair part; Data / Identity / Hosting parts open. New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
 
