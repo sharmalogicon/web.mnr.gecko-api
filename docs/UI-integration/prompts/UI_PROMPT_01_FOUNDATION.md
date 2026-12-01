@@ -26,7 +26,7 @@ Freight is read-only for you. **Five things differ from Freight — do not copy 
 | Topic | Freight | Repair (this app) |
 |---|---|---|
 | Idempotency-Key | required on every POST | Repair has **no** idempotency support. Send no key, have no dev check for it. Disable the button while a POST runs; never auto-retry a POST after a network failure |
-| 409 | always a `code` | Repair sends **no code** for a stale `rowVersion` or a duplicate (backend item B-01 adds it). See step 3 |
+| 409 | always a `code` | `concurrency_conflict` (stale `rowVersion`), `duplicate`, or the service's own code (`OPEN_CASE_EXISTS`, `HOLD_ACTIVE` …); some plain rule refusals have **no** code (B-01 built 2026-12-01). See step 3 |
 | X-Branch-Id | narrows branch routes | Do **not** send it. Depot filtering is the `branchId` query parameter |
 | List parameters | `Page`, `PageSize`, `Search` | Repair lists: `page`, `pageSize`, `includeTotal` + their own filters, **no** `search`, **no** `sort`. Platform lists: `Page`, `PageSize`, `Search`, `IncludeTotal` |
 | Server state | own cache and hooks | this repo already has `@tanstack/react-query` (unused today): use it instead of Freight's `cache.ts` / `hooks.ts` |
@@ -68,9 +68,9 @@ The mock loads through a dynamic `import()` only when the variable is `1`. A bui
 - Never decode the JWT. User and modules come from `GET /auth/me`.
 - `ApiError` from problem+json: `status`, `title`, `detail`, `errors`, `code`, `reference` (5xx), `retryAfter`. Show only what the server
   sent; remove every use of `placeholderCorrelationId`.
-- 409: `code` `concurrency_conflict` → "changed by someone else" with **Reload**, keeping what the user typed. **409 without code → show the
-  server's `title` / `detail` and offer Reload too** (it is either a stale version or a duplicate). Never decide by the text of the title.
-  Put `// GAP B-01: waiting for backend` at that branch.
+- 409 by `code` (B-01, built 2026-12-01): `concurrency_conflict` → "changed by someone else" with **Reload**, keeping what the user typed.
+  `duplicate` → show `title` (and `detail`) above the form, no Reload needed: the user changes the value. Any other code, or no code = a rule
+  refused it → show `title` / `detail`. Never decide by the text of the title.
 - 422 (`STATE`, `TRANSITION`, `SHORT` …): show `title`. 400: messages beside their fields (camelCase JSON paths such as `lines[0].qty`);
   messages with no matching field go above the form. 403: "You do not have permission for this", no sign-out. 404: not-found state.
   429: "try again in N s" from `Retry-After`. 5xx: `reference`, with copy.
@@ -160,7 +160,7 @@ if the branch is gone). `useDepot()` → `{ branchId: string | null, branch, bra
 - `mockFetch(url, init)` answers a `Response` with real status, headers and problem+json. It sits below the client, so client, session and
   error handling run the same code in both modes. An unknown route → 501 problem; never a silent empty list.
 - It enforces what the API enforces: Bearer token, 15-minute expiry, refresh (kept in module state + sessionStorage flag so a reload stays signed in; the flag
-  is a mock user name, never a token), stale `rowVersion` → 409 **without code**, missing
+  is a mock user name, never a token), stale `rowVersion` → 409 `concurrency_conflict`, missing
   `rowVersion` → 400 `errors.rowVersion`, paging clamp 1–200.
 - It does not check permissions; keep one function `mockAllows(user, route)` that returns `true` (`// LATER: role-based access`).
 - Guids, opaque base64 `rowVersion`, times with +07:00. Thai-depot style data; no real customer or person names.
@@ -195,7 +195,7 @@ if the branch is gone). `useDepot()` → `{ branchId: string | null, branch, bra
 
 ### 11. Tests (vitest, inside `npm test`)
 
-1. Client: single-flight refresh, 401 retry once, second 401 ends the session, 409 without code, 429 `Retry-After`, 204 and empty 200, no POST auto-retry.
+1. Client: single-flight refresh, 401 retry once, second 401 ends the session, 409 with and without code, 429 `Retry-After`, 204 and empty 200, no POST auto-retry.
 2. Permission seam: with the switch off every NAV row shows and every route opens; only `permissions.ts` reads the switch; every `src/app/**/page.tsx` route has a permission row or is public.
 3. `next=`: `//evil`, `/\evil` and `https://evil` are refused.
 4. Paging helpers: `includeTotal=false`, `hasMore`, clamp.

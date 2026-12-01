@@ -63,7 +63,7 @@ first wiring batch); Part 2 can wait until that area's batch.
 ## Backend changes from Part 1 (and found while writing the foundation prompt, 2026-11-30)
 | # | From | Change | Size | Status |
 |---|---|---|---|---|
-| B-01 | foundation | A `code` on 409: `concurrency_conflict` (stale rowVersion) and `duplicate` (RepairSupport.SaveOrConflictAsync); none today | S | open |
+| B-01 | foundation | A `code` on 409: `concurrency_conflict` (stale rowVersion) and `duplicate` (RepairSupport.SaveOrConflictAsync); none today | S | **BUILT 2026-12-01** (no DB script, OpenAPI unchanged): also the services' own codes moved from `detail` to `code`, and the shared exception handler sends the codes |
 | B-02 | foundation | **Depot-only grants do not work.** 276 Repair registrations use `RequirePermission` (tenant-wide claim); 12 accept a branch grant (reports, dashboard, attachments, damage marks). A user given a REPAIR_* role at one depot gets 403 nearly everywhere, and the record lists are not limited to the caller's branches. Needs the branch door on the routes, `HasAt` per record, branch scoping of lists, tests | L | **DEFERRED** by the owner 2026-11-30: no role-based access now (`FUTURE_PERMISSIONS.md`) |
 | B-03 | #11 | Contract without a row for a repair → PUBLIC line by line, price source STANDARD (Revenue rating, price-check, estimate line) | M | open |
 | B-04 | #12 | `revenue.tariff.view / manage / approve` for REPAIR roles (identity script). Today: view for REPAIR_MANAGER and REPAIR_ESTIMATOR. Maker and approver must be different users | S | **DEFERRED** by the owner 2026-11-30 (`FUTURE_PERMISSIONS.md`) |
