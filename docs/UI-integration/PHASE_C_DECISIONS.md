@@ -67,10 +67,10 @@ first wiring batch); Part 2 can wait until that area's batch.
 | B-02 | foundation | **Depot-only grants do not work.** 276 Repair registrations use `RequirePermission` (tenant-wide claim); 12 accept a branch grant (reports, dashboard, attachments, damage marks). A user given a REPAIR_* role at one depot gets 403 nearly everywhere, and the record lists are not limited to the caller's branches. Needs the branch door on the routes, `HasAt` per record, branch scoping of lists, tests | L | **DEFERRED** by the owner 2026-11-30: no role-based access now (`FUTURE_PERMISSIONS.md`) |
 | B-03 | #11 | Contract without a row for a repair → PUBLIC line by line, price source STANDARD (Revenue rating, price-check, estimate line) | M | open |
 | B-04 | #12 | `revenue.tariff.view / manage / approve` for REPAIR roles (identity script). Today: view for REPAIR_MANAGER and REPAIR_ESTIMATOR. Maker and approver must be different users | S | **DEFERRED** by the owner 2026-11-30 (`FUTURE_PERMISSIONS.md`) |
-| B-05 | #8 | `/intake/visits`: ownerPartyCode, conditionCode, hasHolds filters for "In depot" | S | open |
+| B-05 | #8 | `/intake/visits`: ownerPartyCode, conditionCode, hasHolds filters for "In depot" | S | **BUILT 2026-12-01**: `ownerPartyCode`, `conditionCode`, `hasHolds`. New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
 | B-06 | G-M00-35 | Status / priority enums in the OpenAPI (Freight's SchemaEnumAttribute) | M | open |
-| B-07 | G-M00-25 | `sort` on the paged lists | M | open |
-| B-08 | G-M00-32…34, -36, -37 | 204 on DELETE, file content types, documented 401 / 403 / 404 / 409 | M | open |
+| B-07 | G-M00-25 | `sort` on the paged lists | M | **BUILT 2026-12-01**: `sort=field` / `-field` (one field, Freight form, unknown = 400). New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
+| B-08 | G-M00-32…34, -36, -37 | 204 on DELETE, file content types, documented 401 / 403 / 404 / 409 | M | **BUILT 2026-12-01**: Repair part; Data / Identity / Hosting parts open. New OpenAPI: `gecko/agent-work/repair/repair-api.json`, to be copied here when the UI restarts |
 
 ## After your answers
 1. I write the confirmed decisions into the gap files (verdicts updated) and list the backend changes they create (each a batch item).
