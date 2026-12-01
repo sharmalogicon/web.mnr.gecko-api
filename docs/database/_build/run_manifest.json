@@ -350,6 +350,12 @@
       "phase": "P6",
       "db": "gecko_revenue",
       "src": "02_gecko_revenue/83_credit_note_source_repair.sql"
+    },
+    {
+      "no": 58,
+      "phase": "R7",
+      "db": "gecko_master",
+      "src": "01_gecko_master/83_repair_charge_codes.sql"
     }
   ]
 }
