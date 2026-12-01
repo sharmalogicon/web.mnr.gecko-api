@@ -59,8 +59,6 @@ const EXEMPT_PATH_PARTS = [
   ["src", "components", "ui", "FilterPopover.tsx"],
   // Layout shell — top-level chrome primitive (sidebar / topbar / header).
   ["src", "components", "layout", "app-shell.tsx"],
-  // Public landing page — marketing chrome, separate rules
-  ["src", "app", "page.tsx"],
 ];
 
 function isExempt(filePath) {

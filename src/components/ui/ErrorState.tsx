@@ -2,45 +2,31 @@
 import React, { type ReactNode } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
+import { describeError } from '@/lib/api/error-ui';
+import { ApiError } from '@/lib/api/problem';
 
 export interface ErrorStateProps {
-  /** Friendly headline. Route-aware copy comes from src/data/copy/empty-states.ts errorCopy. */
-  title: string;
-  /** One-paragraph friendly description. */
+  /** Friendly headline. Default: what the server said. */
+  title?: string;
+  /** One-paragraph description. Default: the server's detail. */
   description?: ReactNode;
   /** Retry handler — wires to the page's data-fetch trigger. */
   onRetry?: () => void;
-  /** Underlying error for the disclosure. Phase-1 placeholders supplied by caller. */
-  error?: {
-    code?: string;          // e.g. "FETCH_FAILED"
-    correlationId?: string; // Phase-1 placeholder format: MNR-{8-hex-chars}
-    message?: string;       // raw error message
-  };
+  error?: ApiError | { code?: string; message?: string };
 }
 
-/**
- * Generate the Phase-1 placeholder correlation ID. Real correlation IDs
- * land when Phase 2's repository pattern wires actual fetches.
- * Format: MNR-{8-hex-chars} per UI-SPEC §5.5.
- */
-export function placeholderCorrelationId(): string {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  return 'MNR-' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-export function ErrorState({
-  title,
-  description,
-  onRetry,
-  error,
-}: ErrorStateProps) {
-  const correlationId = error?.correlationId ?? placeholderCorrelationId();
-  const code = error?.code ?? 'UNKNOWN';
-  const message = error?.message ?? '';
+/** Shows only what the server sent: code and reference appear when they are present. */
+export function ErrorState({ title, description, onRetry, error }: ErrorStateProps) {
+  const api = error instanceof ApiError ? error : null;
+  const described = api && describeError(api);
+  // Status 0 / -1 codes are the client's own, not the server's.
+  const code = api && api.status <= 0 ? null : error?.code;
+  const reference = api?.reference;
+  const message = api ? null : error?.message;
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(JSON.stringify({ code, correlationId, message }, null, 2));
+    const details = { status: api?.status, title: api?.title, detail: api?.detail, code, reference, message };
+    void navigator.clipboard.writeText(JSON.stringify(details, (_, v) => v ?? undefined, 2));
   };
 
   return (
@@ -48,28 +34,29 @@ export function ErrorState({
       <EmptyState
         variant="error"
         icon="alertCircle"
-        title={title}
-        description={description}
+        title={title ?? described?.title ?? 'Something went wrong.'}
+        description={description ?? described?.message}
         primary={onRetry ? { label: 'Try again', onClick: onRetry } : undefined}
       />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <details className="gecko-error-disclosure">
-          <summary>Show details</summary>
-          <div className="gecko-error-disclosure-body">
-            <div>Code <span style={{ marginLeft: 16 }}>{code}</span></div>
-            <div>Correlation <span style={{ marginLeft: 16 }}>{correlationId}</span></div>
-            {message && <div>Message <span style={{ marginLeft: 16 }}>{message}</span></div>}
-            <button
-              type="button"
-              className="gecko-btn gecko-btn-outline gecko-btn-sm"
-              onClick={handleCopy}
-              style={{ marginTop: 12 }}
-            >
-              <Icon name="copy" size={14} /> Copy details
-            </button>
-          </div>
-        </details>
-      </div>
+      {(code || reference || message) && (
+        <div className="flex justify-center">
+          <details className="gecko-error-disclosure">
+            <summary>Show details</summary>
+            <div className="gecko-error-disclosure-body">
+              {code && <div>Code <span className="ml-4">{code}</span></div>}
+              {reference && <div>Reference <span className="ml-4">{reference}</span></div>}
+              {message && <div>Message <span className="ml-4">{message}</span></div>}
+              <button
+                type="button"
+                className="gecko-btn gecko-btn-outline gecko-btn-sm mt-3"
+                onClick={handleCopy}
+              >
+                <Icon name="copy" size={14} /> Copy details
+              </button>
+            </div>
+          </details>
+        </div>
+      )}
     </div>
   );
 }

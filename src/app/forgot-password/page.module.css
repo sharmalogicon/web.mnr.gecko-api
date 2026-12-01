@@ -50,23 +50,6 @@
   color: var(--gecko-text-secondary);
 }
 
-.successIcon {
-  margin: 0 auto 24px;
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--gecko-success-100);
-  color: var(--gecko-success-600);
-  border-radius: var(--gecko-radius-full);
-}
-
-.emailHighlight {
-  color: var(--gecko-text-primary);
-  font-weight: var(--gecko-font-weight-medium);
-}
-
 .backLink {
   display: inline-flex;
   align-items: center;

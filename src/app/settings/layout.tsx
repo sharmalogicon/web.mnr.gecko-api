@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Palette, Building, Link as LinkIcon } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { AppShell } from "@/components/layout";
+import { routeAllowed } from "@/lib/auth/nav";
 import { cn } from "@/lib/utils";
 
 // Use render-thunks so the gecko Icon component (size-by-prop) and lucide icons
@@ -56,7 +57,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 Personal
               </h3>
               <div className="space-y-1">
-                {personalSettings.map((item) => (
+                {personalSettings.filter((item) => routeAllowed(item.href)).map((item) => (
                   <Link
                     key={item.id}
                     href={item.href}
@@ -80,7 +81,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 Admin
               </h3>
               <div className="space-y-1">
-                {adminSettings.map((item) => (
+                {adminSettings.filter((item) => routeAllowed(item.href)).map((item) => (
                   <Link
                     key={item.id}
                     href={item.href}
