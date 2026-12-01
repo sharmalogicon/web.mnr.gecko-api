@@ -10,8 +10,8 @@ Same method as Freight (`web.freight.gecko-api/docs/UI-features/handover/`), ada
 |---|---|---|---|
 | A | backend | OpenAPI export + digests, UI inventory, this method | **done 2026-11-28** |
 | B | 5 agents, docs only | gap analysis per area → `gaps/<area>.md` | **done 2026-11-28** (621 rows) |
-| C | owner | decide UI-only features (drop / build API) and the missing screens | **waiting for the owner**: `PHASE_C_DECISIONS.md`, #1–16 block Phase D |
-| D | UI session, from prompts | foundation (API client, login, problems, async repos, mock) then area wiring in batches | — |
+| C | owner | decide UI-only features (drop / build API) and the missing screens | #1–16 **agreed 2026-11-30**; #17–40 at their batch (`PHASE_C_DECISIONS.md`) |
+| D | UI session, from prompts | foundation (API client, login, problems, async repos, mock) then area wiring in batches | foundation prompt **written 2026-11-30**: `prompts/UI_PROMPT_01_FOUNDATION.md`; run it in the UI session. Role-based access deferred by the owner 2026-11-30, seam kept: `FUTURE_PERMISSIONS.md` |
 | E | backend | fix confirmed API gaps in passes, re-export OpenAPI each time | paging **done 2026-11-30** (8509112): 24 lists, OpenAPI re-exported; sort (G-M00-25) not built |
 
 ## Inputs (Phase A)

@@ -12,7 +12,7 @@ first wiring batch); Part 2 can wait until that area's batch.
   includeTotal); 31 small lists stay arrays.
 - Screens follow the API model; prompts for the UI session; the mock answers like the API (2026-11-28).
 
-## Part 1 — decide before Phase D
+## Part 1 — AGREED by the owner 2026-11-30 (all 16, as recommended)
 | # | Question (gap) | Recommendation |
 |---|---|---|
 | 1 | Staff "forgot password" (G-M00-07): self-service reset for staff? | **No** for go-live: drop the page, show "Ask your administrator" (admin resets, as TOS). |
@@ -26,7 +26,7 @@ first wiring batch); Part 2 can wait until that area's batch.
 | 9 | Billing layout (10) | `/billing` tabs: To bill · Releases · To invoice · Invoices · Credit notes (CHARGE_EXPORT depots see the first two). Payments / overdue: **drop** for phase 1 (collected in the customer's ERP). |
 | 10 | Tariff screens (11) | One **"Contract tariffs"** list (liners, lessors, customers: party-kind filter) + the **Standard tariff** (PUBLIC per depot / all depots) + **Vendor rate cards**. The UI's rate-cards and contracts pages merge into these. |
 | 11 | Contract without a row for a repair (11) — **your business rule** | Lean: fall back to the PUBLIC tariff **line by line**, marked on the line (price source STANDARD) — what depots expect and what the UI promised. Today the API leaves it unpriced. Backend change M. |
-| 12 | REPAIR-only tenants and tariff permissions (11, P4 OPEN) | Give the REPAIR roles `revenue.tariff.view / manage / approve` (identity script), else no tariff screen works for them. |
+| 12 | REPAIR-only tenants and tariff permissions (11, P4 OPEN) | Give the REPAIR roles `revenue.tariff.view / manage / approve` (identity script), else no tariff screen works for them. **Deferred 2026-11-30 with role-based access.** |
 | 13 | Where master data is kept (12) | Shared masters (customers, suppliers, damage / repair codes) in the master-data admin; M&R pages only for Repair standards (`/standards/*`). |
 | 14 | Roles page (12) | Assign the seeded REPAIR_* roles only for go-live; custom roles later. |
 | 15 | Equipment scope (04) | Containers only: drop gensets and chassis. Check digit: **warn**, do not block (TOS accepts any format). |
@@ -59,6 +59,18 @@ first wiring batch); Part 2 can wait until that area's batch.
 | 38 | tariff | Copy contract; end an approved tariff; storage fields; SPOT; vendor bands; Excel; in-house cost; owner profile pins schedule | Copy route (S) + end action (S); drop storage fields; no SPOT; vendor bands later; Excel Phase 2; in-house cost from labour rates in the simulator; owner profile does not pin. |
 | 39 | settings | Self-service profile; personal notifications; company edit; security; e-mail templates; API keys; client depots | `GET/PUT /auth/me/profile` (S); hide notifications; company read-only; drop security card; no templates; API keys by tenant admin (yes); client depots as a Settings tab. |
 | 40 | PTI | Three screens; order from equipment / case; fault codes; PTI_CHARGE_CODE; pre-cool / ATP | Build the 3 screens (tablet results grid); "Order PTI" buttons too; free-text fault codes; add the PTI charge code for SCT / KORAKIT; pre-cool / ATP gaps accepted for go-live. |
+
+## Backend changes from Part 1 (and found while writing the foundation prompt, 2026-11-30)
+| # | From | Change | Size | Status |
+|---|---|---|---|---|
+| B-01 | foundation | A `code` on 409: `concurrency_conflict` (stale rowVersion) and `duplicate` (RepairSupport.SaveOrConflictAsync); none today | S | open |
+| B-02 | foundation | **Depot-only grants do not work.** 276 Repair registrations use `RequirePermission` (tenant-wide claim); 12 accept a branch grant (reports, dashboard, attachments, damage marks). A user given a REPAIR_* role at one depot gets 403 nearly everywhere, and the record lists are not limited to the caller's branches. Needs the branch door on the routes, `HasAt` per record, branch scoping of lists, tests | L | **DEFERRED** by the owner 2026-11-30: no role-based access now (`FUTURE_PERMISSIONS.md`) |
+| B-03 | #11 | Contract without a row for a repair → PUBLIC line by line, price source STANDARD (Revenue rating, price-check, estimate line) | M | open |
+| B-04 | #12 | `revenue.tariff.view / manage / approve` for REPAIR roles (identity script). Today: view for REPAIR_MANAGER and REPAIR_ESTIMATOR. Maker and approver must be different users | S | **DEFERRED** by the owner 2026-11-30 (`FUTURE_PERMISSIONS.md`) |
+| B-05 | #8 | `/intake/visits`: ownerPartyCode, conditionCode, hasHolds filters for "In depot" | S | open |
+| B-06 | G-M00-35 | Status / priority enums in the OpenAPI (Freight's SchemaEnumAttribute) | M | open |
+| B-07 | G-M00-25 | `sort` on the paged lists | M | open |
+| B-08 | G-M00-32…34, -36, -37 | 204 on DELETE, file content types, documented 401 / 403 / 404 / 409 | M | open |
 
 ## After your answers
 1. I write the confirmed decisions into the gap files (verdicts updated) and list the backend changes they create (each a batch item).
