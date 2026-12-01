@@ -26,5 +26,5 @@ GO
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'ck_credit_note__source' AND parent_object_id = OBJECT_ID('billing.credit_note'))
     ALTER TABLE billing.credit_note DROP CONSTRAINT ck_credit_note__source;
 ALTER TABLE billing.credit_note WITH CHECK ADD CONSTRAINT ck_credit_note__source
-    CHECK (source IN ('TOS', 'TRUCKING', 'FLEET', 'REPAIR'));
+    CHECK (source IN ('TOS', 'TRUCKING', 'FLEET', 'REPAIR', 'FREIGHT'));   -- FREIGHT: gecko_revenue 84 may have run before this
 GO
