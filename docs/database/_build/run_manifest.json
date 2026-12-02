@@ -362,6 +362,12 @@
       "phase": "R21",
       "db": "gecko_tos",
       "src": "05_gecko_tos/43_repair_report.sql"
+    },
+    {
+      "no": 60,
+      "phase": "A5",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/24_unit_repair_status_backfill.sql"
     }
   ]
 }
