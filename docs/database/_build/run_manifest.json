@@ -386,6 +386,18 @@
       "phase": "B7",
       "db": "gecko_repair",
       "src": "10_gecko_repair/27_material_description.sql"
+    },
+    {
+      "no": 64,
+      "phase": "S6",
+      "db": "gecko_revenue",
+      "src": "02_gecko_revenue/88_repair_tariff_extras.sql"
+    },
+    {
+      "no": 65,
+      "phase": "S6",
+      "db": "gecko_master",
+      "src": "01_gecko_master/84_charge_kind.sql"
     }
   ]
 }
