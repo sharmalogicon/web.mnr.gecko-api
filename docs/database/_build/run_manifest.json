@@ -374,6 +374,18 @@
       "phase": "B9",
       "db": "gecko_repair",
       "src": "10_gecko_repair/25_modification_client_ref.sql"
+    },
+    {
+      "no": 62,
+      "phase": "B7",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/26_depot_kpi_category.sql"
+    },
+    {
+      "no": 63,
+      "phase": "B7",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/27_material_description.sql"
     }
   ]
 }
