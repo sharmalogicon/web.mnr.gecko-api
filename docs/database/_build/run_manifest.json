@@ -356,6 +356,12 @@
       "phase": "R7",
       "db": "gecko_master",
       "src": "01_gecko_master/83_repair_charge_codes.sql"
+    },
+    {
+      "no": 59,
+      "phase": "R21",
+      "db": "gecko_tos",
+      "src": "05_gecko_tos/43_repair_report.sql"
     }
   ]
 }
