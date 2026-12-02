@@ -368,6 +368,12 @@
       "phase": "A5",
       "db": "gecko_repair",
       "src": "10_gecko_repair/24_unit_repair_status_backfill.sql"
+    },
+    {
+      "no": 61,
+      "phase": "B9",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/25_modification_client_ref.sql"
     }
   ]
 }
