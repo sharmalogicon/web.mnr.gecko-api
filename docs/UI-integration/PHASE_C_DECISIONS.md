@@ -77,3 +77,21 @@ first wiring batch); Part 2 can wait until that area's batch.
 2. Phase D starts with the **foundation prompt** for the UI session (API client, login + guard + refresh, problem handling, async repos,
    mock = API shape), then area batches in this order: repair + work orders → survey → equipment / in-depot → cleaning / PTI → parts /
    procurement → billing → tariff → modification / emergency → settings / dashboard.
+
+## Part 2 — owner answers 2026-12-02 (override the recommendations above)
+| # | Answer |
+|---|---|
+| 17 | Build the equipment-type donut and filter. |
+| 18 | Build survey counts and the money tile. |
+| 19 | Recent activity: build, visible to all users. |
+| 20 | One report viewer; report parameters like TOS / Trucking reports. |
+| 21 | Case notes: agreed. |
+| 22 | Overhead and margin: build; margin default 25 %, configurable. |
+| 23 | Survey fee: build (surveys billed). |
+| 24 | Previous cargo of a tank: phase 2. |
+| 25–36 | Agreed as recommended. |
+| 37 | Build contacts / sales person, surcharge library, discounts, after-hours windows. |
+| 38 | Agreed (copy + end; rest later / dropped). |
+| 39 | Agreed. |
+| 40 | Build all; PTI / EMERGENCY charges use the global standard charge codes for now. |
+| A1–A3, A7 | Build PHOTO_ANGLES_ENFORCED, PRICE_OVERRIDE and CHARGE_RELEASE approvals, labour overtime. |
