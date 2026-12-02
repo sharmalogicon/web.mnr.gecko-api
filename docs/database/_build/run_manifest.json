@@ -398,6 +398,18 @@
       "phase": "S6",
       "db": "gecko_master",
       "src": "01_gecko_master/84_charge_kind.sql"
+    },
+    {
+      "no": 66,
+      "phase": "S7",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/28_discount_lines.sql"
+    },
+    {
+      "no": 67,
+      "phase": "S7",
+      "db": "gecko_revenue",
+      "src": "02_gecko_revenue/89_repair_discount_lines.sql"
     }
   ]
 }

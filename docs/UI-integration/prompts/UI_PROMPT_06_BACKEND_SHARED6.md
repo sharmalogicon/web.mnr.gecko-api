@@ -1,6 +1,6 @@
 # UI prompt 06 — backend shared batch 6 + final contract (2026-12-02)
 
-Written 2026-12-02 for the UI session (repo `web.mnr.gecko-api`). Run it **after** prompt 05. Backend: platform commit `edb443a` (all backend work of 2 Dec merged),
+Written 2026-12-02 for the UI session (repo `web.mnr.gecko-api`). Run it **after** prompt 05. Backend: platform commit `8b1831b` (all backend work of 2 Dec merged),
 local only, not deployed. Contract: `D:\SHARMA\PROJECT\gecko\agent-work\repair\repair-api.final.json` (the final Repair contract; it contains prompts 03–05 too).
 Same rules as prompts 01–05 (only `src/`, `scripts/`, `package.json`, the lock file and `docs/UI-integration/openapi/`; the OpenAPI wins over this prompt;
 role-based access stays off; do not commit). The tariff, invoice, profile and charge-code screens of the Platform are NOT in this repo: they are in the Platform UI prompt.
