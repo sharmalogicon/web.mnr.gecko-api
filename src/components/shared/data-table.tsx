@@ -9,6 +9,7 @@ import {
   ChevronRight,
   MoreVertical,
 } from "lucide-react";
+import { hasNextPage, PAGE_SIZES, rangeLabel } from "@/lib/api/paging";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,9 +51,60 @@ interface DataTableProps<T> {
     total: number;
     onPageChange: (page: number) => void;
   };
+  /** Server paging (PagedResult). Click-to-sort is off here: GAP G-M00-25. */
+  serverPaging?: ServerPaging;
   emptyMessage?: string;
   loading?: boolean;
   onRowClick?: (row: T) => void;
+}
+
+export interface ServerPaging {
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  hasMore?: boolean;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+}
+
+function ServerPager({ paging, shown }: { paging: ServerPaging; shown: number }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <p className="gecko-field-helper">
+        {rangeLabel(paging.page, paging.pageSize, shown, paging.totalCount)}
+      </p>
+      <div className="flex items-center gap-2">
+        <select
+          className="gecko-select gecko-input-sm"
+          aria-label="Rows per page"
+          value={paging.pageSize}
+          onChange={(e) => paging.onPageSizeChange(Number(e.target.value))}
+        >
+          {[...new Set([...PAGE_SIZES, paging.pageSize])].sort((a, b) => a - b).map((n) => (
+            <option key={n} value={n}>
+              {n} / page
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="gecko-btn gecko-btn-outline gecko-btn-sm"
+          disabled={paging.page <= 1}
+          onClick={() => paging.onPageChange(paging.page - 1)}
+        >
+          Prev
+        </button>
+        <button
+          type="button"
+          className="gecko-btn gecko-btn-outline gecko-btn-sm"
+          disabled={!hasNextPage(paging)}
+          onClick={() => paging.onPageChange(paging.page + 1)}
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
 }
 
 // Helper to access property by key
@@ -62,12 +114,13 @@ function getProperty<T>(obj: T, key: string): unknown {
 
 export function DataTable<T>({
   data,
-  columns,
+  columns: allColumns,
   rowKey,
   actions,
   selectable,
   onSelectionChange,
   pagination,
+  serverPaging,
   emptyMessage = "No data found",
   loading,
   onRowClick,
@@ -75,6 +128,34 @@ export function DataTable<T>({
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [selected, setSelected] = useState<Set<unknown>>(new Set());
+
+  // GAP G-M00-25: no sort parameter on the API, and sorting one page would mislead.
+  const columns = serverPaging ? allColumns.map((c) => ({ ...c, sortable: false })) : allColumns;
+
+  // A page turn drops the selection: rows of another page are not on screen.
+  const clearSelection = () => {
+    if (selected.size === 0) return;
+    setSelected(new Set());
+    onSelectionChange?.([]);
+  };
+  const pager = serverPaging && (
+    <ServerPager
+      shown={data.length}
+      paging={{
+        ...serverPaging,
+        onPageChange: (page) => {
+          clearSelection();
+          serverPaging.onPageChange(page);
+        },
+        onPageSizeChange: (pageSize) => {
+          clearSelection();
+          serverPaging.onPageSizeChange(pageSize);
+          // Row numbers move with the size: start over.
+          serverPaging.onPageChange(1);
+        },
+      }}
+    />
+  );
 
   const handleSort = (key: string) => {
     if (sortKey === key) {
@@ -108,7 +189,7 @@ export function DataTable<T>({
     onSelectionChange?.(data.filter((r) => newSelected.has(getProperty(r, rowKey as string))));
   };
 
-  const sortedData = sortKey
+  const sortedData = sortKey && !serverPaging
     ? [...data].sort((a, b) => {
         const aVal = getProperty(a, sortKey);
         const bVal = getProperty(b, sortKey);
@@ -148,11 +229,13 @@ export function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return (
+    const empty = (
       <div className="flex flex-col items-center justify-center rounded-lg border bg-card py-12 text-center">
         <p className="text-muted-foreground">{emptyMessage}</p>
       </div>
     );
+    // Past the last page the way back must stay.
+    return pager ? <div className="space-y-4">{empty}{pager}</div> : empty;
   }
 
   return (
@@ -288,7 +371,8 @@ export function DataTable<T>({
         </div>
       </div>
 
-      {pagination && (
+      {pager}
+      {pagination && !serverPaging && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
             Showing{" "}

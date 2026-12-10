@@ -1,5 +1,7 @@
 "use client";
-import React from 'react';
+import React, { useState } from 'react';
+import { saveBlob, type Download } from '@/lib/api/client';
+import { useErrorToast } from '@/lib/api/error-ui';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 
@@ -22,6 +24,8 @@ interface ExportButtonProps {
   style?: React.CSSProperties;
   /** Optional callback fired before the toast — use to trigger real export work. */
   onExport?: () => void;
+  /** Real download: saves the file, no "queued" toast, one at a time. */
+  onDownload?: () => Promise<Download>;
 }
 
 /**
@@ -40,10 +44,28 @@ export function ExportButton({
   className = '',
   style,
   onExport,
+  onDownload,
 }: ExportButtonProps) {
   const { toast } = useToast();
+  const showError = useErrorToast();
+  const [busy, setBusy] = useState(false);
+
+  const download = async (run: () => Promise<Download>) => {
+    setBusy(true);
+    try {
+      saveBlob(await run());
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleClick = () => {
+    if (onDownload) {
+      void download(onDownload);
+      return;
+    }
     onExport?.();
     toast({
       variant: 'info',
@@ -58,6 +80,7 @@ export function ExportButton({
     <button
       type="button"
       onClick={handleClick}
+      disabled={busy}
       className={`gecko-btn gecko-btn-${variant} gecko-btn-sm ${className}`.trim()}
       style={style}
     >

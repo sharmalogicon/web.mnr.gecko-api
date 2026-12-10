@@ -1,0 +1,92 @@
+/* App shell additions: wordmark, depot picker, container search, full-page session states. */
+
+.wordmark {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--gecko-text-xs);
+  font-weight: var(--gecko-font-weight-medium);
+  color: var(--gecko-text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.tools {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin-left: 32px;
+}
+
+.depot {
+  width: 210px;
+  flex-shrink: 0;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  display: flex;
+  transform: translateY(-50%);
+  color: var(--gecko-text-disabled);
+  pointer-events: none;
+}
+
+/* Doubled class: wins over .gecko-input-sm whatever the stylesheet order. */
+.searchInput.searchInput {
+  width: 100%;
+  padding-left: 36px;
+  padding-right: 64px;
+}
+
+.searchKey {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 320px;
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: var(--gecko-z-dropdown);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  font-size: var(--gecko-text-sm);
+  color: var(--gecko-text-primary);
+}
+
+.hint {
+  padding: 8px 10px;
+  font-size: var(--gecko-text-sm);
+  color: var(--gecko-text-secondary);
+}
+
+.fullPage {
+  min-height: 100vh;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  background: var(--gecko-bg-subtle);
+}

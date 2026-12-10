@@ -41,43 +41,6 @@
   color: color-mix(in srgb, var(--gecko-text-inverse) 80%, transparent);
 }
 
-.testimonial {
-  max-width: 28rem;
-}
-
-.quote {
-  font-size: var(--gecko-text-xl);
-  line-height: var(--gecko-leading-relaxed);
-  font-weight: var(--gecko-font-weight-medium);
-}
-
-.attribRow {
-  margin-top: 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.avatarBubble {
-  height: 48px;
-  width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--gecko-text-inverse) 20%, transparent);
-  border-radius: var(--gecko-radius-full);
-  font-weight: var(--gecko-font-weight-semibold);
-}
-
-.attribName {
-  font-weight: var(--gecko-font-weight-medium);
-}
-
-.attribRole {
-  font-size: var(--gecko-text-sm);
-  color: color-mix(in srgb, var(--gecko-text-inverse) 70%, transparent);
-}
-
 .decoration {
   opacity: 0.1;
 }

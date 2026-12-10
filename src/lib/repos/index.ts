@@ -1,3 +1,6 @@
+// LEGACY until its batch: every synchronous in-memory repo below is replaced by an async one in
+// ./http (see ./http/cases.ts) when its screens are wired to the API.
+//
 // THE wiring file — DATA-02 single point of swap.
 //
 // To migrate any entity from in-memory to HTTP (or any future adapter):

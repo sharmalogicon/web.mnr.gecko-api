@@ -2,87 +2,20 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { fetchCompany } from "@/lib/api/foundation";
+import { allowed, NAV, routeAllowed, rowFor } from "@/lib/auth/nav";
+import { LANDING } from "@/lib/auth/next-path";
+import { useDepot, useSession } from "@/lib/auth/session";
+import { displayName, initials, roleLabel } from "@/lib/auth/user-label";
+import { PREF_COLLAPSED, PREF_LANGUAGE, PREF_THEME, usePref } from "@/lib/preferences";
+import { isGuid, useShellTitleStore } from "@/lib/shell-title";
+import { EmptyState } from "../ui/EmptyState";
 import { Icon } from "../ui/Icon";
-import { ToastProvider } from "../ui/Toast";
-
-// ─── Navigation tree ──────────────────────────────────────────────────────────
-// Single source of truth for sidebar, header breadcrumbs, and tab titles.
-// Mirror MNR's actual route structure; deeper detail segments are derived
-// from the URL automatically.
-
-type NavChild = { id: string; label: string; path: string };
-type NavModule = { id: string; icon: string; label: string; children?: NavChild[] };
-
-const NAV: NavModule[] = [
-  {
-    id: "dashboard",
-    icon: "home",
-    label: "Dashboard",
-    children: [{ id: "overview", label: "Overview", path: "/dashboard" }],
-  },
-  {
-    id: "equipment",
-    icon: "database",
-    label: "Master Data",
-    children: [
-      { id: "all", label: "All Equipment", path: "/equipment" },
-    ],
-  },
-  {
-    id: "tariff",
-    icon: "tag",
-    label: "Tariff",
-    children: [
-      { id: "overview", label: "Overview", path: "/tariff" },
-      { id: "rate-cards", label: "Rate Cards", path: "/tariff/rate-cards" },
-      { id: "customer-rates", label: "Customer Rates", path: "/tariff/customer-rates" },
-      { id: "contracts", label: "Contracts", path: "/tariff/contracts" },
-      { id: "surcharges", label: "Surcharges", path: "/tariff/surcharges" },
-      { id: "simulator", label: "Price Simulator", path: "/tariff/simulator" },
-      { id: "history", label: "Price History", path: "/tariff/history" },
-    ],
-  },
-  { id: "survey", icon: "search", label: "Survey / Inspection",
-    children: [
-      { id: "register", label: "Survey Register", path: "/survey" },
-      { id: "new", label: "New Survey", path: "/survey/new" },
-    ],
-  },
-  { id: "cleaning", icon: "sparkles", label: "Cleaning",
-    children: [
-      { id: "register", label: "Cleaning Register", path: "/cleaning" },
-      { id: "new", label: "New Cleaning", path: "/cleaning/new" },
-    ],
-  },
-  { id: "repair", icon: "tool", label: "Repair",
-    children: [
-      { id: "register", label: "Repair Register", path: "/repair" },
-      { id: "new", label: "New Repair", path: "/repair/new" },
-    ],
-  },
-  { id: "storage", icon: "mapPin", label: "Storage",
-    children: [{ id: "register", label: "Storage Register", path: "/storage" }],
-  },
-  { id: "emergency", icon: "warning", label: "Emergency",
-    children: [{ id: "register", label: "Emergency Register", path: "/emergency" }],
-  },
-  { id: "modification", icon: "edit", label: "Modification",
-    children: [
-      { id: "register", label: "Modification Register", path: "/modification" },
-      { id: "new", label: "New Modification", path: "/modification/new" },
-    ],
-  },
-  { id: "parts", icon: "packageOpen", label: "Parts & Inventory",
-    children: [
-      { id: "register", label: "Parts Catalogue", path: "/parts" },
-      { id: "new", label: "New Part", path: "/parts/new" },
-    ],
-  },
-  { id: "billing", icon: "invoice", label: "Billing & Payments",
-    children: [{ id: "register", label: "Billing Register", path: "/billing" }],
-  },
-];
+import { ContainerSearch } from "./container-search";
+import { DepotPicker } from "./depot-picker";
+import styles from "./app-shell.module.css";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -91,6 +24,7 @@ function titleCaseSegment(s: string) {
 }
 
 function useNavMatch(pathname: string | null) {
+  const recordTitle = useShellTitleStore((state) => state.title);
   return useMemo(() => {
     const path = pathname ?? "/";
     const segments = path.split("/").filter(Boolean);
@@ -126,15 +60,35 @@ function useNavMatch(pathname: string | null) {
     }
 
     const remainder = path.slice(child.path.length).replace(/^\/+/, "");
-    const detail = decodeURIComponent(
+    const last = decodeURIComponent(
       remainder.split("/").filter(Boolean).pop() || ""
     );
+    // The page's own record number wins; a guid is never shown.
+    const detail = recordTitle ?? (isGuid(last) ? "" : last);
     return {
       pageTitle: detail || child.label,
       breadcrumbs: [mod.label, child.label, detail].filter(Boolean),
     };
-  }, [pathname]);
+  }, [pathname, recordTitle]);
 }
+
+/** The company of the chosen depot; "M&R" for all depots, or when the branch has none. */
+function useWordmark() {
+  const { branchId } = useDepot();
+  const { data } = useQuery({
+    queryKey: ["company", branchId],
+    queryFn: ({ signal }) => fetchCompany(branchId ?? "", signal),
+    enabled: branchId !== null,
+    staleTime: Infinity,
+  });
+  return (branchId && data && (data.shortName ?? data.nameEn)) || "M&R";
+}
+
+// Every row of the tree the user may open.
+const visibleNav = () =>
+  NAV.map((m) => ({ ...m, children: m.children.filter((c) => allowed(c.access)) })).filter((m) => m.children.length > 0);
+
+const settingsPath = () => (routeAllowed("/settings") ? "/settings" : "/settings/profile");
 
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
 
@@ -144,6 +98,8 @@ function Sidebar({
   collapsed: boolean;
 }) {
   const pathname = usePathname();
+  const { user, signOut } = useSession();
+  const wordmark = useWordmark();
   const activeModule = pathname ? pathname.split("/")[1] : "dashboard";
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set([activeModule]));
 
@@ -174,15 +130,13 @@ function Sidebar({
         {!collapsed && (
           <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
             <span className="gecko-logo-text" style={{ fontSize: 15 }}>GECKO</span>
-            <span style={{ fontSize: 10, color: "var(--gecko-text-secondary)", fontWeight: 500, letterSpacing: "0.1em" }}>
-              M&amp;R · DEPOT OPS
-            </span>
+            <span className={styles.wordmark} title={wordmark}>{wordmark}</span>
           </div>
         )}
       </div>
 
       <nav className="gecko-sidebar-nav" role="navigation" aria-label="Main navigation" style={{ overflowY: "auto" }}>
-        {NAV.map((mod) => {
+        {visibleNav().map((mod) => {
           const isActiveMod = activeModule === mod.id;
           const isOpen = openGroups.has(mod.id);
           return (
@@ -240,7 +194,7 @@ function Sidebar({
         {!collapsed ? (
           <>
             <Link
-              href="/settings"
+              href={settingsPath()}
               className="gecko-nav-item"
               style={{ marginBottom: 4 }}
             >
@@ -248,35 +202,36 @@ function Sidebar({
               <span style={{ flex: 1, textAlign: "left" }}>Settings</span>
             </Link>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 4px" }}>
-              <div className="gecko-avatar gecko-avatar-accent">JD</div>
+              <div className="gecko-avatar gecko-avatar-accent">{initials(user)}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--gecko-text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  John Doe
+                  {displayName(user)}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--gecko-text-secondary)" }}>
-                  Operations Manager
+                  {roleLabel(user?.roles[0])}
                 </div>
               </div>
-              <Link
-                href="/login"
-                className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm"
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm gecko-text-secondary"
                 title="Sign out"
-                style={{ color: "var(--gecko-text-secondary)" }}
+                aria-label="Sign out"
               >
                 <Icon name="logOut" size={15} />
-              </Link>
+              </button>
             </div>
           </>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
             <Link
-              href="/settings"
+              href={settingsPath()}
               className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm"
               title="Settings"
             >
               <Icon name="settings" size={18} />
             </Link>
-            <div className="gecko-avatar gecko-avatar-accent">JD</div>
+            <div className="gecko-avatar gecko-avatar-accent">{initials(user)}</div>
           </div>
         )}
       </div>
@@ -297,24 +252,9 @@ function Header({
   pageTitle: string;
   breadcrumbs: string[];
 }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  // Initialise from any pre-existing data-theme so toggle stays in sync after
-  // hydration when the html element was rendered with a default.
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    if (current === "dark") setTheme("dark");
-  }, []);
-
-  const onToggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    // Keep the .dark class in sync so Tailwind dark: variants resolve too —
-    // both selectors are wired in @custom-variant dark.
-    if (next === "dark") document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-  };
+  const [theme, setTheme] = usePref(PREF_THEME, "light");
+  const [language] = usePref(PREF_LANGUAGE, "en");
+  const onToggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   return (
     <header
@@ -348,51 +288,19 @@ function Header({
         </div>
       </div>
 
-      <div style={{ flex: 1, maxWidth: 420, marginLeft: 32, position: "relative" }}>
-        <Icon
-          name="search"
-          size={16}
-          style={{
-            position: "absolute",
-            left: 12,
-            top: "50%",
-            transform: "translateY(-50%)",
-            color: "var(--gecko-text-disabled)",
-            pointerEvents: "none",
-          }}
-        />
-        <input
-          className="gecko-input gecko-input-sm"
-          placeholder="Search equipment, jobs, parts…"
-          style={{ paddingLeft: 36, paddingRight: 56, height: 34 }}
-        />
-        <kbd
-          className="gecko-kbd"
-          style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)" }}
-        >
-          ⌘K
-        </kbd>
+      <div className={styles.tools}>
+        <DepotPicker />
+        <ContainerSearch />
       </div>
 
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
-        <button
-          className="gecko-btn gecko-btn-ghost gecko-btn-sm"
-          style={{ height: 34, fontSize: 11, fontWeight: 600, color: "var(--gecko-text-secondary)", padding: "0 8px" }}
+        <Link
+          href="/settings/language"
+          className="gecko-btn gecko-btn-ghost gecko-btn-sm gecko-text-secondary"
           title="Language"
         >
-          <Icon name="globe" size={14} /> EN
-        </button>
-        <button
-          className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm"
-          title="Notifications"
-          style={{ position: "relative" }}
-        >
-          <Icon name="bell" size={17} />
-          <span className="gecko-notification-dot" />
-        </button>
-        <button className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm" title="Help">
-          <Icon name="help" size={17} />
-        </button>
+          <Icon name="globe" size={14} /> {language.toUpperCase()}
+        </Link>
         <button
           className="gecko-btn gecko-btn-ghost gecko-btn-icon gecko-btn-sm"
           onClick={onToggleTheme}
@@ -411,8 +319,33 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
+/** Lets a page through by the route table (everyone, while role-based access is off). */
+function RouteGuard({ children }: AppShellProps) {
+  const router = useRouter();
+  const path = usePathname() ?? "/";
+  const open = routeAllowed(path);
+  const row = rowFor(path);
+  const fallback = !open && row?.path === path ? row.fallback : undefined;
+
+  useEffect(() => {
+    if (fallback) router.replace(fallback);
+  }, [fallback, router]);
+
+  if (open) return <>{children}</>;
+  if (fallback) return null;
+  return (
+    <EmptyState
+      variant="not-found"
+      icon="lock"
+      title="You do not have permission for this."
+      primary={{ label: "Go to dashboard", href: LANDING }}
+    />
+  );
+}
+
 export function AppShell({ children }: AppShellProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedPref, setCollapsedPref] = usePref(PREF_COLLAPSED, "0");
+  const collapsed = collapsedPref === "1";
   const pathname = usePathname();
   const { pageTitle, breadcrumbs } = useNavMatch(pathname);
 
@@ -423,7 +356,7 @@ export function AppShell({ children }: AppShellProps) {
   }, [pageTitle]);
 
   return (
-    <ToastProvider>
+    <>
       <div
         className="gecko-app"
         style={{ position: "relative", minHeight: "100vh", background: "var(--gecko-bg-subtle)" }}
@@ -442,7 +375,7 @@ export function AppShell({ children }: AppShellProps) {
         >
           <Header
             collapsed={collapsed}
-            onToggleSidebar={() => setCollapsed((c) => !c)}
+            onToggleSidebar={() => setCollapsedPref(collapsed ? "0" : "1")}
             pageTitle={pageTitle}
             breadcrumbs={breadcrumbs}
           />
@@ -450,10 +383,10 @@ export function AppShell({ children }: AppShellProps) {
             className="gecko-content"
             style={{ flex: 1, padding: "var(--gecko-space-6)", overflowX: "auto" }}
           >
-            {children}
+            <RouteGuard>{children}</RouteGuard>
           </main>
         </div>
       </div>
-    </ToastProvider>
+    </>
   );
 }

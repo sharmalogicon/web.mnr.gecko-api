@@ -1,5 +1,6 @@
 "use client";
-import React from 'react';
+import React, { useState } from 'react';
+import { useErrorToast } from '@/lib/api/error-ui';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 
@@ -19,6 +20,8 @@ interface RefreshButtonProps {
   style?: React.CSSProperties;
   /** Optional callback fired before the toast — use to trigger real refetch. */
   onRefresh?: () => void;
+  /** Real refetch: no toast, the button is disabled while it runs. */
+  onRefetch?: () => Promise<unknown> | void;
 }
 
 /**
@@ -34,10 +37,28 @@ export function RefreshButton({
   className = '',
   style,
   onRefresh,
+  onRefetch,
 }: RefreshButtonProps) {
   const { toast } = useToast();
+  const showError = useErrorToast();
+  const [busy, setBusy] = useState(false);
+
+  const refetch = async (run: () => Promise<unknown> | void) => {
+    setBusy(true);
+    try {
+      await run();
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleClick = () => {
+    if (onRefetch) {
+      void refetch(onRefetch);
+      return;
+    }
     onRefresh?.();
     toast({
       variant: 'info',
@@ -52,6 +73,7 @@ export function RefreshButton({
     <button
       type="button"
       onClick={handleClick}
+      disabled={busy}
       className={`gecko-btn gecko-btn-${variant} gecko-btn-sm ${className}`.trim()}
       style={style}
     >

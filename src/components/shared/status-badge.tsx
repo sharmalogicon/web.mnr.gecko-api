@@ -67,14 +67,105 @@ const STATUS_MAP: Record<StatusType, { gecko: string; dotClass: string; label: s
   storage:     { gecko: "gecko-badge-accent",  dotClass: "gecko-status-dot-accent",  label: "Storage" },
 };
 
-interface StatusBadgeProps {
-  status: StatusType;
-  label?: string;
-  showDot?: boolean;
+type BadgeMeta = { gecko: string; dotClass: string; label: string };
+type Tone = "warning" | "info" | "success" | "accent" | "gray" | "error" | "primary";
+
+const DOT: Record<Tone, string> = {
+  warning: "warning",
+  info: "info",
+  success: "success",
+  accent: "accent",
+  gray: "neutral",
+  error: "danger",
+  primary: "primary",
+};
+const tone = (t: Tone, label: string): BadgeMeta => ({
+  gecko: `gecko-badge-${t}`,
+  dotClass: `gecko-status-dot-${DOT[t]}`,
+  label,
+});
+
+// API values per record type. A value that is not here shows as a grey badge with the raw text.
+const RECORD_STATUS = {
+  case: {
+    OPEN: tone("gray", "Open"),
+    ESTIMATING: tone("info", "Estimating"),
+    AWAITING_APPROVAL: tone("warning", "Awaiting approval"),
+    APPROVED: tone("primary", "Approved"),
+    IN_REPAIR: tone("accent", "In repair"),
+    COMPLETED: tone("success", "Completed"),
+    CLOSED: tone("gray", "Closed"),
+    DECLINED: tone("error", "Declined"),
+    AS_IS: tone("gray", "As is"),
+    SCRAP: tone("error", "Scrap"),
+    CANCELLED: tone("error", "Cancelled"),
+  },
+  survey: {
+    DRAFT: tone("gray", "Draft"),
+    COMPLETED: tone("success", "Completed"),
+    SUPERSEDED: tone("gray", "Superseded"),
+    CANCELLED: tone("error", "Cancelled"),
+  },
+  // ck_estimate__status, docs/database/10_gecko_repair/12_est.sql
+  estimate: {
+    DRAFT: tone("gray", "Draft"),
+    PENDING_INTERNAL: tone("warning", "Pending internal"),
+    READY_TO_SEND: tone("info", "Ready to send"),
+    SENT: tone("info", "Sent"),
+    PARTIALLY_APPROVED: tone("primary", "Partially approved"),
+    APPROVED: tone("success", "Approved"),
+    REJECTED: tone("error", "Rejected"),
+    EXPIRED: tone("error", "Expired"),
+    CANCELLED: tone("error", "Cancelled"),
+    SUPERSEDED: tone("gray", "Superseded"),
+  },
+  workOrder: {
+    PLANNED: tone("gray", "Planned"),
+    RELEASED: tone("primary", "Released"),
+    IN_PROGRESS: tone("info", "In progress"),
+    ON_HOLD: tone("warning", "On hold"),
+    AWAITING_QC: tone("accent", "Awaiting QC"),
+    COMPLETED: tone("success", "Completed"),
+    CANCELLED: tone("error", "Cancelled"),
+  },
+  visit: {
+    IN_DEPOT: tone("info", "In depot"),
+    OUT: tone("gray", "Out"),
+    CANCELLED: tone("error", "Cancelled"),
+  },
+} satisfies Record<string, Record<string, BadgeMeta>>;
+
+export type StatusRecordType = keyof typeof RECORD_STATUS;
+
+// Two maps: a work order has its own scale (decision 6).
+const PRIORITY = {
+  case: { NORMAL: "Normal", URGENT: "Urgent", EXPRESS: "Express" },
+  workOrder: { LOW: "Low", NORMAL: "Normal", HIGH: "High", URGENT: "Urgent" },
+} satisfies Record<string, Record<string, string>>;
+const PRIORITY_TONE: Record<keyof typeof PRIORITY, Record<string, string>> = {
+  case: { NORMAL: "gecko-badge-gray", URGENT: "gecko-badge-warning", EXPRESS: "gecko-badge-error" },
+  workOrder: { LOW: "gecko-badge-gray", NORMAL: "gecko-badge-info", HIGH: "gecko-badge-warning", URGENT: "gecko-badge-error" },
+};
+
+/** `scale="case"`: cases, cleaning and PTI jobs. `scale="workOrder"`: work orders. */
+export function PriorityBadge({ scale, priority }: { scale: keyof typeof PRIORITY; priority: string }) {
+  const labels: Record<string, string> = PRIORITY[scale];
+  return (
+    <span className={cn("gecko-badge", PRIORITY_TONE[scale][priority] ?? "gecko-badge-gray")}>
+      {labels[priority] ?? priority}
+    </span>
+  );
 }
 
-export function StatusBadge({ status, label, showDot = true }: StatusBadgeProps) {
-  const meta = STATUS_MAP[status];
+type StatusBadgeProps = { label?: string; showDot?: boolean } & (
+  | { recordType: StatusRecordType; status: string }
+  // Lower-case use: LEGACY until its page's batch.
+  | { recordType?: undefined; status: StatusType }
+);
+
+export function StatusBadge({ recordType, status, label, showDot = true }: StatusBadgeProps) {
+  const map: Record<string, BadgeMeta | undefined> = recordType ? RECORD_STATUS[recordType] : STATUS_MAP;
+  const meta = map[status];
   const displayLabel = label || meta?.label || status;
 
   if (!meta) {
