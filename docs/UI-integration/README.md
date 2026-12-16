@@ -12,6 +12,7 @@ Same method as Freight (`web.freight.gecko-api/docs/UI-features/handover/`), ada
 | B | 5 agents, docs only | gap analysis per area → `gaps/<area>.md` | **done 2026-11-28** (621 rows) |
 | C | owner | decide UI-only features (drop / build API) and the missing screens | #1–16 **agreed 2026-11-30**; #17–40 at their batch (`PHASE_C_DECISIONS.md`) |
 | D | UI session, from prompts | foundation (API client, login, problems, async repos, mock) then area wiring in batches | foundation prompt **written 2026-11-30**: `prompts/UI_PROMPT_01_FOUNDATION.md`; run it in the UI session. Role-based access deferred by the owner 2026-11-30, seam kept: `FUTURE_PERMISSIONS.md` |
+| D2 | UI session, from prompts | area wiring, one prompt per area: `prompts/areas/UI_PROMPT_11_AREA_WIRING_INDEX.md` (order + shared rules) then 12–27; backend gaps in `prompts/areas/BACKEND_GAPS_FROM_AREA_PROMPTS.md` | **written 2026-12-16** (contract = D8 export) |
 | E | backend | fix confirmed API gaps in passes, re-export OpenAPI each time | paging **done 2026-11-30** (8509112): 24 lists, OpenAPI re-exported; sort (G-M00-25) not built |
 
 ## Inputs (Phase A)

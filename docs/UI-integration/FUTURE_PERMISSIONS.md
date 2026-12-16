@@ -1,4 +1,14 @@
-# Role-based access — LATER (owner 2026-11-30)
+# Role-based access — BACKEND BUILT 2026-12-16 (D8), UI = prompt 10
+
+**2026-12-16 (owner: "do both B-02 and B-04"):** B-02 and B-04 are built in the backend (platform `feat/repair-p0`, merged into
+`release/azure-2026-12`; local only). A depot grant now works on the per-depot Repair routes (lists hold the caller's depots, another depot's
+record = 404, a write naming another depot = 403, `X-Branch-Id` narrows); setup / codes edit / integration / client depots / owner profiles /
+master edits / EDI replies stay tenant-wide. B-04: gecko_identity 74 (REPAIR_RUN 076) gives REPAIR_ESTIMATOR tariff view + manage,
+REPAIR_MANAGER view + manage + approve, REPAIR_SUPERVISOR view; Repair-tariff reads open for a depot grant. The UI switch-on is
+`prompts/UI_PROMPT_10_ACCESS_PER_DEPOT.md`. Design brief: `D:\SHARMA\PROJECT\gecko\agent-work\repair\BRIEF_D8.md`.
+The rest of this file is the original plan (kept for the UI rules and mock users).
+
+## Original plan — LATER (owner 2026-11-30)
 
 Owner: "skip the role based access rights or permissions … in the future we shall implement … keep a room for it."
 Nothing here is built now. The foundation prompt leaves the seam (its step 5); this file keeps the design so it is not lost.

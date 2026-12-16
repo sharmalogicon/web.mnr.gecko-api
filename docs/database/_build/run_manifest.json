@@ -458,6 +458,12 @@
       "phase": "S8",
       "db": "gecko_master",
       "src": "01_gecko_master/106_charge_kind_pre_cool.sql"
+    },
+    {
+      "no": 76,
+      "phase": "D8",
+      "db": "gecko_identity",
+      "src": "00_gecko_identity/74_repair_tariff_rights.sql"
     }
   ]
 }
