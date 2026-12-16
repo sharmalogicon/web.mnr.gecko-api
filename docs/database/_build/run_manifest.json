@@ -410,6 +410,54 @@
       "phase": "S7",
       "db": "gecko_revenue",
       "src": "02_gecko_revenue/89_repair_discount_lines.sql"
+    },
+    {
+      "no": 68,
+      "phase": "R24",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/29_fx_rates.sql"
+    },
+    {
+      "no": 69,
+      "phase": "B17",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/30_labels.sql"
+    },
+    {
+      "no": 70,
+      "phase": "C6",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/31_previous_cargo.sql"
+    },
+    {
+      "no": 71,
+      "phase": "C4",
+      "db": "gecko_repair",
+      "src": "10_gecko_repair/32_pti_atp.sql"
+    },
+    {
+      "no": 72,
+      "phase": "S8",
+      "db": "gecko_master",
+      "src": "01_gecko_master/103_repair_billing_settings.sql"
+    },
+    {
+      "no": 73,
+      "phase": "S8",
+      "db": "gecko_revenue",
+      "src": "02_gecko_revenue/90_invoice_fx.sql"
+    },
+    {
+      "no": 74,
+      "phase": "S8",
+      "db": "gecko_tos",
+      "src": "05_gecko_tos/44_container_repair_summary.sql"
+    },
+    {
+      "no": 75,
+      "phase": "S8",
+      "db": "gecko_master",
+      "src": "01_gecko_master/106_charge_kind_pre_cool.sql"
     }
   ]
 }
