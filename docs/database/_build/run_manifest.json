@@ -361,7 +361,7 @@
       "no": 59,
       "phase": "R21",
       "db": "gecko_tos",
-      "src": "05_gecko_tos/43_repair_report.sql"
+      "src": "05_gecko_tos/46_repair_report.sql"
     },
     {
       "no": 60,

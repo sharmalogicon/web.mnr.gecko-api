@@ -1,6 +1,6 @@
 -- ============================================================
 -- GECKO TOS — REPAIR REPORTS TAKEN (R21, 2026-12-02)
--- Script: 43_repair_report.sql
+-- Script: 46_repair_report.sql (was 43; renumbered 2026-12-16: Azure gecko_tos 43 = skip power charge, 45 = EIR type correction)
 --
 -- yard.repair_report: one row per "repair completed" report of Gecko Repair that set a box's condition, by Repair's own id (write_back_id).
 -- A repeated report gets the first answer and does not set the condition again.
@@ -44,6 +44,6 @@ DENY DELETE ON yard.repair_report TO gecko_system;
 GO
 
 IF (SELECT COUNT(*) FROM sys.security_predicates WHERE target_object_id = OBJECT_ID('yard.repair_report')) <> 3
-    THROW 50430, '43_repair_report: the RLS predicates are not complete.', 1;
-PRINT '>> 43_repair_report.sql completed.';
+    THROW 50430, '46_repair_report: the RLS predicates are not complete.', 1;
+PRINT '>> 46_repair_report.sql completed.';
 GO
