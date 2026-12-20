@@ -75,7 +75,7 @@
         "tags": [
           "Repair — units"
         ],
-        "summary": "Tests and certificates due within ?withinDays= (default 30, 0-365) or overdue; ?branchId= (boxes in that depot now), testTypeCode=, overdueOnly=true; soonest first; paged (page, pageSize ≤ 200, includeTotal); sort=containerNo|equipmentCategory|testTypeCode|lastTestDate|nextDueDate, '-' in front = descending",
+        "summary": "Tests and certificates due within ?withinDays= (default 30, 0-365) or overdue; ?branchId= (boxes in that depot now), unitProfileId=, containerNo= prefix, testTypeCode=, overdueOnly=true; soonest first; paged (page, pageSize ≤ 200, includeTotal); sort=containerNo|equipmentCategory|testTypeCode|lastTestDate|nextDueDate, '-' in front = descending",
         "parameters": [
           {
             "name": "withinDays",
@@ -146,6 +146,21 @@
           },
           {
             "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitProfileId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "containerNo",
             "in": "query",
             "schema": {
               "type": "string"
@@ -4326,7 +4341,7 @@
         "tags": [
           "Repair — standards"
         ],
-        "summary": "The tenant's CEDEX locations (with face), components, repair and damage codes, for pickers",
+        "summary": "The tenant's CEDEX locations (with face), components, repair and damage codes, and the photo angles, for pickers",
         "responses": {
           "200": {
             "description": "OK",
@@ -7638,7 +7653,7 @@
         "tags": [
           "Repair — intake"
         ],
-        "summary": "Visits (?status=IN_DEPOT|OUT|CANCELLED, containerNo= prefix, branchId=, ownerPartyCode=, conditionCode=, hasHolds=true|false an ACTIVE hold; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=containerNo|isoCode|equipmentCategory|ownerPartyCode|linePartyCode|inAt|outAt|conditionCode|gradeCode|yardLocation|status, '-' in front = descending)",
+        "summary": "Visits (?status=IN_DEPOT|OUT|CANCELLED, containerNo= prefix, branchId=, ownerPartyCode=, conditionCode=, hasHolds=true|false an ACTIVE hold, hasOpenCase=true|false a repair case not yet closed, inCleaning=true|false a cleaning job not yet certified, equipmentCategory=; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=containerNo|isoCode|equipmentCategory|ownerPartyCode|linePartyCode|inAt|outAt|conditionCode|gradeCode|yardLocation|status, '-' in front = descending)",
         "parameters": [
           {
             "name": "status",
@@ -7716,6 +7731,27 @@
           },
           {
             "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasOpenCase",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "inCleaning",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "equipmentCategory",
             "in": "query",
             "schema": {
               "type": "string"
@@ -9339,7 +9375,7 @@
         "tags": [
           "Repair — surveys"
         ],
-        "summary": "Surveys (?q= survey no. or container prefix, repairCaseId=, equipmentVisitId=, containerNo= prefix, status=, branchId=, surveyTypeCode=, outcome=, from= / to= depot days of performedAt; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=surveyNo|containerNo|surveyTypeCode|performedAt|outcome|status|completedAt, '-' in front = descending)",
+        "summary": "Surveys (?q= survey no. or container prefix, repairCaseId=, equipmentVisitId=, containerNo= prefix, status=, branchId=, surveyTypeCode=, outcome=, ownerPartyCode= the owner shown on the row, from= / to= depot days of performedAt; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=surveyNo|containerNo|surveyTypeCode|performedAt|outcome|status|completedAt, '-' in front = descending)",
         "parameters": [
           {
             "name": "repairCaseId",
@@ -9452,6 +9488,13 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "ownerPartyCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -35523,6 +35566,12 @@
           },
           "isMandatory": {
             "type": "boolean"
+          },
+          "categoryLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -36829,6 +36878,21 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "CodeLabelDto": {
+        "required": [
+          "code",
+          "labelEn"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
           }
         }
       },
@@ -48452,7 +48516,8 @@
           "components",
           "repairCodes",
           "damageCodes",
-          "equipmentCategories"
+          "equipmentCategories",
+          "photoAngles"
         ],
         "type": "object",
         "properties": {
@@ -48484,6 +48549,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "photoAngles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelDto"
             }
           }
         }
@@ -52815,6 +52886,12 @@
               "null",
               "string"
             ]
+          },
+          "categoryLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -53413,6 +53490,24 @@
               {
                 "$ref": "#/components/schemas/PreviousCargoDto"
               }
+            ]
+          },
+          "nextCscExaminationDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "nextCscExaminationSource": {
+            "enum": [
+              "UNIT_TEST",
+              "REGISTRY",
+              null
+            ],
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -55595,6 +55690,83 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "openRepairCaseId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "openCaseNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openCaseStatus": {
+            "enum": [
+              "OPEN",
+              "ESTIMATING",
+              "AWAITING_APPROVAL",
+              "APPROVED",
+              "IN_REPAIR",
+              "COMPLETED",
+              "CLOSED",
+              "DECLINED",
+              "AS_IS",
+              "SCRAP",
+              "CANCELLED",
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openCleaningJobId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "openCleaningJobNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openCleaningStatus": {
+            "enum": [
+              "QUEUED",
+              "ASSIGNED",
+              "STARTED",
+              "PAUSED",
+              "COMPLETED",
+              "CERTIFIED",
+              "CANCELLED",
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "repairStatus": {
+            "enum": [
+              "NONE",
+              "AWAITING_SURVEY",
+              "AWAITING_ESTIMATE",
+              "AWAITING_APPROVAL",
+              "AWAITING_REPAIR",
+              "IN_REPAIR",
+              "IN_CLEANING",
+              "IN_PTI",
+              "COMPLETED"
+            ],
+            "type": "string",
+            "default": "NONE"
           }
         }
       },

@@ -400,3 +400,5 @@ approval come from the header flow Revenue already has.
 
 - [x] 2026-12-20 batch 9 `3d63ba6` (P1 gaps) + batch 10 `e3267a6` (P2 cases / estimates / work orders): UI prompt 28. Full suite 215 of 216, then the one failure (enum guard list) fixed and re-run green. One stack overflow in a first full run was never reproduced: run the suite with --blame.
 - [ ] NEXT: P2 survey / equipment (14-15), then cleaning / PTI, parts, billing, tariff, modification, settings (BACKEND_GAPS_FROM_AREA_PROMPTS.md). Open: labour overtime flag (column).
+
+- [x] 2026-12-20 batch 11 `fc67eb9` (P2 surveys / equipment): UI prompt 29. Full suite 223 / 223, Architecture 48, MasterData 272. `ContainerRef` (shared master contract) gained an optional `NextExaminationDate`. Next: cleaning / PTI (16–17).
