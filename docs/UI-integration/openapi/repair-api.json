@@ -8522,7 +8522,7 @@
         "tags": [
           "Repair — cases"
         ],
-        "summary": "Cases with their card summary (?q= case no. or container prefix, status= a status or OPEN_ALL, containerNo= prefix, ownerPartyCode=, branchId=, caseKind=, overdue=true; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=caseNo|containerNo|equipmentCategory|ownerPartyCode|caseKind|status|priority|slaEstimateDueAt|slaRepairDueAt|openedAt|completedAt|closedAt, '-' in front = descending)",
+        "summary": "Cases with their card summary (?q= case no. or container prefix, status= a status or OPEN_ALL, containerNo= prefix, ownerPartyCode=, branchId=, caseKind=, priority= NORMAL / URGENT / EXPRESS, overdue=true; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=caseNo|containerNo|equipmentCategory|ownerPartyCode|caseKind|status|priority|slaEstimateDueAt|slaRepairDueAt|openedAt|completedAt|closedAt, '-' in front = descending)",
         "parameters": [
           {
             "name": "status",
@@ -8608,6 +8608,13 @@
           },
           {
             "name": "ownerPartyCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
             "in": "query",
             "schema": {
               "type": "string"
@@ -18677,7 +18684,7 @@
         "tags": [
           "Repair — work orders"
         ],
-        "summary": "Work orders (?status=, repairCaseId=, containerNo=, branchId=, open=; newest first; paged (page, pageSize ≤ 200, includeTotal); sort=woNo|estimateNo|containerNo|priority|plannedStartAt|plannedEndAt|status|totalCost|completedAt, '-' in front = descending)",
+        "summary": "Work orders (?status=, repairCaseId=, containerNo=, branchId=, open=, technicianId= has a task of this technician, q= WO no., case no. or container prefix; newest first; paged (page, pageSize ≤ 200, includeTotal); sort=woNo|estimateNo|containerNo|priority|plannedStartAt|plannedEndAt|status|totalCost|completedAt, '-' in front = descending)",
         "parameters": [
           {
             "name": "status",
@@ -18749,6 +18756,21 @@
           },
           {
             "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "technicianId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
             "in": "query",
             "schema": {
               "type": "string"
@@ -32278,6 +32300,94 @@
         "summary": "The auditor's search: every recorded action, newest first. Filters: from, to (ISO, to exclusive), module, userId, source, action (comma lists), entityType, entityId, ref, q, branchId; after + pageSize to page.",
         "parameters": [
           {
+            "name": "from",
+            "in": "query",
+            "description": "From this moment (ISO 8601; no offset = UTC), inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Up to this moment (ISO 8601), exclusive; after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "description": "Module codes, comma list (see /activities/filters)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "The acting user's id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "UI / EDI / JOB / SCRIPT",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Action codes, comma list (see /activities/filters)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "description": "The record kind, e.g. REPAIR_CASE",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "description": "One record's id: its own actions and its children's",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "description": "Part of the reference no. (case, estimate, receipt no.)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text in the summary, reason or reference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "description": "Only actions at this branch",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "after",
             "in": "query",
             "schema": {
@@ -32347,6 +32457,96 @@
           "Audit search"
         ],
         "summary": "The same search as an Excel sheet (same filters), up to 20,000 rows; times in Thai time.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "From this moment (ISO 8601; no offset = UTC), inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Up to this moment (ISO 8601), exclusive; after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "description": "Module codes, comma list (see /activities/filters)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "The acting user's id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "UI / EDI / JOB / SCRIPT",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Action codes, comma list (see /activities/filters)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "description": "The record kind, e.g. REPAIR_CASE",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "description": "One record's id: its own actions and its children's",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "description": "Part of the reference no. (case, estimate, receipt no.)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text in the summary, reason or reference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "description": "Only actions at this branch",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -34649,6 +34849,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -39859,6 +40065,15 @@
                 "$ref": "#/components/schemas/JobMarginDto"
               }
             ]
+          },
+          "sendToEmails": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -40511,6 +40726,27 @@
               "string"
             ],
             "format": "double"
+          },
+          "unpricedCode": {
+            "enum": [
+              "NOT_CODED",
+              "TARIFF_NOT_CONNECTED",
+              "NO_TARIFF",
+              "CLIENT_RATE_CARD",
+              "FX_RATE_MISSING",
+              "NO_RATE",
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unpricedReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -40765,6 +41001,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -47471,6 +47713,21 @@
               "null",
               "string"
             ]
+          },
+          "checkedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "failedTasks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/QcFailedTaskDto"
+            }
           }
         }
       },
@@ -47515,6 +47772,29 @@
           "remarks": {
             "maxLength": 1000,
             "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "QcFailedTaskDto": {
+        "required": [
+          "taskNo",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "taskNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int16"
+          },
+          "note": {
             "type": [
               "null",
               "string"
@@ -48652,6 +48932,12 @@
             "maxLength": 300,
             "minLength": 0,
             "type": "string"
+          },
+          "rowVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -55606,6 +55892,12 @@
               "null",
               "string"
             ]
+          },
+          "technicianName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -56070,6 +56362,18 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "caseNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supervisorName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -56212,6 +56516,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "byName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -56541,6 +56851,25 @@
             "type": "string"
           },
           "technicianName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "woNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "containerNo": {
             "type": [
               "null",
               "string"

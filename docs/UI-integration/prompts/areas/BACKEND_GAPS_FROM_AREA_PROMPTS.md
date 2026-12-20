@@ -3,6 +3,12 @@
 The area prompts 12–27 were written against the 2026-12-16 contract (Repair D8 export, Platform batch 8). Each prompt lists its gaps
 at the end with the UI's stop-gap; this is the backend's to-do list, grouped by priority. Ids are the prompt's own.
 
+**Status 2026-12-20** (feat/repair-p0; UI: `../UI_PROMPT_28_BACKEND_BATCHES_9_10.md`)
+
+- P1: DONE in batch 9 (`3d63ba6`): G-M13-01, 16-1 / 17-5, 27-1 / 21-7. 20-3 was already open in the code and is now tested. 26-1 (API keys) is after go-live (owner).
+- P2 Repair / WO (12–13): DONE in batch 10 (`e3267a6`): G-M02-50 … 53, G-M13-02 (technician name) … 06. Left: the overtime flag of G-M13-02 (needs a column).
+- P2, the other areas: open.
+
 ## P1 — blocks a flow or is a regression
 
 | Id | Gap | Proposed fix |
