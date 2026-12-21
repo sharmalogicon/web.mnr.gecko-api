@@ -12,7 +12,8 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
 - P2 Cleaning / PTI (16–17): DONE in batch 12 (`5e6df90`): certificate 422 `NO_CERTIFICATE`, bays `isActive`, `/pti/jobs` `q` + `from` / `to`
   (completed), PTI `technicianName`, PTI record `preCool` (its item). `equipmentCategory` was batch 11; technician list for cleaning / PTI users batch 9.
 - Batch 12 also: a checklist's required photo angle must be a code a photo can carry (letters, digits, `_`, at most 20), else 400 (found in batch 11).
-- P2, the other areas: open (next: parts / purchasing 18–19).
+- P2 Parts / purchasing (18–19): DONE in batch 13 (`3da1dba`, UI `../UI_PROMPT_31_BACKEND_BATCH_13.md`): 18-1 … 18-4, 19-1 … 19-5 (19-3 was already in the contract).
+- P2, the other areas: open (next: billing 20).
 
 ## P1 — blocks a flow or is a regression
 

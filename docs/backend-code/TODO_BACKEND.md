@@ -403,3 +403,4 @@ approval come from the header flow Revenue already has.
 
 - [x] 2026-12-20 batch 11 `fc67eb9` (P2 surveys / equipment): UI prompt 29. Full suite 223 / 223, Architecture 48, MasterData 272. `ContainerRef` (shared master contract) gained an optional `NextExaminationDate`. Next: cleaning / PTI (16–17).
 - [x] 2026-12-21 batch 12 `5e6df90` (P2 cleaning / PTI): UI prompt 30. Full suite 223 / 223 (2 AllOrNothing tests hit out-of-memory in the full run, passed 11 / 11 alone), Architecture 48. Also: checklist required photo angles checked. Next: parts / purchasing (18–19).
+- [x] 2026-12-21 batch 13 `3da1dba` (P2 parts / purchasing): UI prompt 31. Full suite 224 / 224. Names filled by one endpoint filter (Endpoints/Parts/PartsNames.cs). Next: billing (20).

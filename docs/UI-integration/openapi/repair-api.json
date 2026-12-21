@@ -14430,6 +14430,87 @@
         }
       }
     },
+    "/api/repair/parts/materials/summary": {
+      "get": {
+        "tags": [
+          "Repair — parts"
+        ],
+        "summary": "Batch 13: counts over the whole filter of GET /materials (?q=, categoryCode=, active=, storeId=): materials, stock-tracked ones out of stock, below their reorder point (storeId= only) and the stock value (depot currency)",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "storeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/repair/parts/materials/{materialId}": {
       "get": {
         "tags": [
@@ -14900,6 +14981,46 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repair/parts/vocabulary": {
+      "get": {
+        "tags": [
+          "Repair — parts"
+        ],
+        "summary": "Batch 13: what the parts pages pick from: material categories (the MATERIAL_CATEGORY code list), stock document types, adjustment reasons",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartsVocabularyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -26010,6 +26131,97 @@
         }
       }
     },
+    "/api/repair/vendor-bills/exports": {
+      "get": {
+        "tags": [
+          "Repair — vendors"
+        ],
+        "summary": "Batch 13: past export batches (?branchId=; newest first; paged (page, pageSize ≤ 200, includeTotal)); the file of one is GET /exports/{batchRef}",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeTotal",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfVendorBillExportBatchDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/repair/vendor-bills": {
       "get": {
         "tags": [
@@ -36926,6 +37138,28 @@
           }
         }
       },
+      "CodeLabelLocalDto": {
+        "required": [
+          "code",
+          "labelEn",
+          "labelLocal"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelLocal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CodeMapDto": {
         "required": [
           "codeMapId",
@@ -41508,6 +41742,18 @@
               "string"
             ],
             "format": "double"
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "storeCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -43618,6 +43864,50 @@
           }
         }
       },
+      "MaterialSummaryDto": {
+        "required": [
+          "materialCount",
+          "outOfStockCount",
+          "belowReorderCount",
+          "stockValue"
+        ],
+        "type": "object",
+        "properties": {
+          "materialCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "outOfStockCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "belowReorderCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "stockValue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "MaterialSupplierDto": {
         "required": [
           "materialSupplierId",
@@ -43688,6 +43978,12 @@
               "string"
             ],
             "format": "date"
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -46214,6 +46510,64 @@
           }
         }
       },
+      "PagedResultOfVendorBillExportBatchDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorBillExportBatchDto"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PagedResultOfVendorRateCardDto": {
         "required": [
           "items",
@@ -46404,6 +46758,34 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PartsVocabularyDto": {
+        "required": [
+          "materialCategories",
+          "docTypes",
+          "adjustmentReasons"
+        ],
+        "type": "object",
+        "properties": {
+          "materialCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelLocalDto"
+            }
+          },
+          "docTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelDto"
+            }
+          },
+          "adjustmentReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelDto"
+            }
           }
         }
       },
@@ -47579,6 +47961,43 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "storeCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvalLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "approvalPermission": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canApprove": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -47829,6 +48248,18 @@
               "CANCELLED"
             ],
             "type": "string"
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "storeCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -48395,6 +48826,12 @@
             "format": "double"
           },
           "currencyCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierName": {
             "type": [
               "null",
               "string"
@@ -50817,6 +51254,14 @@
           "docType": {
             "maxLength": 3,
             "minLength": 0,
+            "enum": [
+              "ISS",
+              "RTN",
+              "ADJ",
+              "TRF",
+              "CNT",
+              "RTV"
+            ],
             "type": "string"
           },
           "storeId": {
@@ -50847,6 +51292,16 @@
           "reasonCode": {
             "maxLength": 30,
             "minLength": 0,
+            "enum": [
+              "OPENING",
+              "DAMAGED",
+              "EXPIRED",
+              "LOST",
+              "FOUND",
+              "WRITE_OFF",
+              "CORRECTION",
+              null
+            ],
             "type": [
               "null",
               "string"
@@ -51902,6 +52357,12 @@
             "format": "uuid"
           },
           "workOrderNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedByName": {
             "type": [
               "null",
               "string"
@@ -54551,6 +55012,12 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "vendorName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -54760,6 +55227,74 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "vendorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "VendorBillExportBatchDto": {
+        "required": [
+          "batchRef",
+          "exportedAt",
+          "branchId",
+          "billCount",
+          "totalAmount",
+          "currencyCode",
+          "billNos"
+        ],
+        "type": "object",
+        "properties": {
+          "batchRef": {
+            "type": "string"
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "branchId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "billCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currencyCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "billNos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
