@@ -24,6 +24,8 @@ UI method `docs/UI-integration/README.md`.
 | 4 | Azure: REPAIR_RUN 049–077 + Repair API App Service + publish from a clean copy | L | waits for owner go |
 | 5 | API keys for tenant admins (26-1) | M | **after go-live** (owner 2026-12-16) |
 | 6 | P11 rest: guest access / SSO / embeds / white-label; the mail router | L | not started, not needed for go-live |
+| 8 | **Accounting reports for M&R invoices / credit notes** (sales register, output VAT, credit-note register, AR aging): Revenue accounting reports do not read them; the 17 Repair reports are operational / management | M | later, after user feedback (owner 2026-12-21) |
+| 9 | Backlog: test-due reminders, sublet margin report, estimate PDF as e-mail attachment; PTI / EMERGENCY charge codes for SCT / KORAKIT (tenant setup) | S–M | after user feedback |
 | 7 | Known local test noise (not Repair): Identity RoleApiTests (local DB has `revenue.invoice.void`), Portal StatementTests | S | pre-existing |
 
 ## 3. Area matrix (backend vs UI)
