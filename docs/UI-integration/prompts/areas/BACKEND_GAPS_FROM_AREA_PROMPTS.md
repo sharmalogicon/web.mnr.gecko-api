@@ -25,7 +25,8 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
   26-3 (by design: `includeBranchCode` = `countPerBranch`, documented), 26-4 (provider catalogue typed, Notification), 26-5 (`allowEmpty` / `isTimeOfDay` /
   `isRoleList`), 27-2 (`estimateId` on APPROVAL_AGING, column type `id` left out of files), 27-3 (event types as `options`), 27-4 (date defaults as
   dates + `defaultHint`), 27-5 (`containerNo` on recent activity). 26-1 after go-live.
-- P2, the other areas: open (next: the overtime flag G-M13-02).
+- G-M13-02 overtime flag: DONE in batch 18 (UI `../UI_PROMPT_36_BACKEND_BATCH_18.md`): `overtimeHours` / `isOvertime` on labour entries (column `work.wo_labour.ot_hours`, REPAIR_RUN 077).
+- P2: all area gaps closed. Left: 26-1 API keys (after go-live), upload form / query `ownerType` as enum.
 
 ## P1 — blocks a flow or is a regression
 

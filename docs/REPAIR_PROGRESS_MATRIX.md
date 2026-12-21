@@ -10,18 +10,18 @@ UI method `docs/UI-integration/README.md`.
 |---|---|
 | Backend code | P0–P12 + D8 (access per depot) + gap batches 9–17 **done**. Branch `feat/repair-p0` (da4ad5a), merged into `release/azure-2026-12` (4b06ac3). Both **pushed**. Repair tests 227/227, Architecture 48, Revenue 315 |
 | Contract (OpenAPI) | `openapi/repair-api.json` is current (batch 17). `openapi/platform-api.json` is **not** re-exported: 26-2 (`updatedAt` on user update) and 26-4 (typed provider catalogue) are described in prompt 35 only |
-| Database | REPAIR_RUN 001–076 run **local only** |
-| Azure | **Nothing deployed.** Needs REPAIR_RUN 049–076, the Repair API host and the release publish |
+| Database | REPAIR_RUN 001–077 run **local only** |
+| Azure | **Nothing deployed.** Needs REPAIR_RUN 049–077, the Repair API host and the release publish |
 | UI | Foundation (prompt 01) done 2026-12-01 (`RESULT_01_FOUNDATION.md`, mock mode only). **No other RESULT file is in this repo**, so the state of prompts 02–35 is unknown here: the UI team should report it (see §4) |
 
 ## 2. Backend: what is left
 
 | # | Item | Size | Status |
 |---|---|---|---|
-| 1 | Labour **overtime flag** (G-M13-02): one blended rate is stored today; needs a column + OT rate use (`ot_cost_per_hour`) | M | **next** |
+| 1 | Labour **overtime flag** (G-M13-02): `overtimeHours` / `isOvertime` on labour entries, REPAIR_RUN 077 | M | **done** batch 18 (UI prompt 36) |
 | 2 | Re-export `platform-api.json` (26-2, 26-4) from the release branch | S | open |
 | 3 | Upload form / query `ownerType` still plain strings in the OpenAPI (schema transformer reads DTO properties only) | S | open |
-| 4 | Azure: REPAIR_RUN 049–076 + Repair API App Service + publish from a clean copy | L | waits for owner go |
+| 4 | Azure: REPAIR_RUN 049–077 + Repair API App Service + publish from a clean copy | L | waits for owner go |
 | 5 | API keys for tenant admins (26-1) | M | **after go-live** (owner 2026-12-16) |
 | 6 | P11 rest: guest access / SSO / embeds / white-label; the mail router | L | not started, not needed for go-live |
 | 7 | Known local test noise (not Repair): Identity RoleApiTests (local DB has `revenue.invoice.void`), Portal StatementTests | S | pre-existing |
@@ -33,8 +33,8 @@ prompt** (28–35: what the later batches added). Run both together.
 
 | Area | Area prompt | Backend gaps closed | + follow-up prompt | Backend | UI |
 |---|---|---|---|---|---|
-| Repair board, cases, estimates | 12 | batch 9 + 10 (3d63ba6, e3267a6) | 28 | done (OT flag open) | not reported |
-| Work orders, my tasks, technicians | 13 | batch 9 + 10 | 28 | done (OT flag open) | not reported |
+| Repair board, cases, estimates | 12 | batch 9 + 10 (3d63ba6, e3267a6) | 28 | done | not reported |
+| Work orders, my tasks, technicians | 13 | batch 9 + 10 + 18 | 28 + 36 | done | not reported |
 | Survey, damage marks, checklists | 14 | batch 11 (fc67eb9) | 29 | done | not reported |
 | Equipment / in depot (replaces storage) | 15 | batch 11 | 29 | done | not reported |
 | Cleaning | 16 | batch 9 + 12 (5e6df90) | 30 | done | not reported |
@@ -50,8 +50,7 @@ prompt** (28–35: what the later batches added). Run both together.
 | Settings, users, integration | 26 | batch 17 (da4ad5a) | 35 (26-1 after go-live) | done | not reported |
 | Dashboard, reports, audit | 27 | batch 9 + 15 + 17 | 28 + 33 (recent activity widened) + 35 | done | not reported |
 
-**Every area's backend is ready.** Nothing in the UI waits on the backend except the overtime flag (one field on labour entries, prompt 13) and
-API keys (26, after go-live).
+**Every area's backend is ready.** Nothing in the UI waits on the backend except API keys (26, after go-live).
 
 ## 4. UI prompts: the run order and what can go in parallel
 
@@ -71,7 +70,7 @@ All prompts are in `docs/UI-integration/prompts/` (area prompts in `areas/`). Ru
 
 | Lane | Prompts, in order | Touches |
 |---|---|---|
-| A — Repair execution | 13 (+28) | work orders, my tasks (tablet), technicians |
+| A — Repair execution | 13 (+28, +36) | work orders, my tasks (tablet), technicians |
 | B — Survey + equipment | 14 → 15 (+29) | surveys, damage marks, units, visits, holds |
 | C — Cleaning + PTI | 16 → 17 (+30) | cleaning bays / jobs, PTI order + results |
 | D — Parts → billing | 18 → 19 (+31) → 20 (+32, +33 billing part) | materials, stores, POs, receipts, vendor bills, billing |

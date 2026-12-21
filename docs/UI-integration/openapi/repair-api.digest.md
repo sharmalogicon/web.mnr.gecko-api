@@ -4443,6 +4443,8 @@ interface WoLabourDto {
   reversesWoLabourId: string /*uuid*/ | null;
   reason: string | null;
   technicianName?: string | null;
+  overtimeHours: number;
+  isOvertime: boolean;
 }
 interface WoMaterialDto {
   stockLedgerId: string /*uuid*/;
