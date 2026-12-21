@@ -21,7 +21,11 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
   `workOrderStatus`, 400 / 409 NO_SERIES declared, `AttachmentDto.ownerType` enum = also 25-6). Upload form / query `ownerType` still plain strings.
 - P2 Emergency (25): DONE in batch 16b (UI `../UI_PROMPT_34_BACKEND_BATCH_16.md`): 25-1 … 25-5 (closed-day filter + `/incidents/summary`, `POST /incidents/{id}/lead`,
   `alertQueued` / `alertRecipientCount`, 400 / 409 NO_SERIES declared, `currentResponders`). 25-6 in the modifications part.
-- P2, the other areas: open (next: modification / emergency 24–25, then settings / dashboard 26–27, then the overtime flag).
+- P2 Settings / dashboard (26–27): DONE in batch 17 (UI `../UI_PROMPT_35_BACKEND_BATCH_17.md`): 26-2 (`updatedAt` check on user update, Identity),
+  26-3 (by design: `includeBranchCode` = `countPerBranch`, documented), 26-4 (provider catalogue typed, Notification), 26-5 (`allowEmpty` / `isTimeOfDay` /
+  `isRoleList`), 27-2 (`estimateId` on APPROVAL_AGING, column type `id` left out of files), 27-3 (event types as `options`), 27-4 (date defaults as
+  dates + `defaultHint`), 27-5 (`containerNo` on recent activity). 26-1 after go-live.
+- P2, the other areas: open (next: the overtime flag G-M13-02).
 
 ## P1 — blocks a flow or is a regression
 
