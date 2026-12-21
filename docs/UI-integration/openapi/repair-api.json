@@ -35581,6 +35581,25 @@
               "null",
               "string"
             ]
+          },
+          "requiresApproval": {
+            "type": "boolean",
+            "default": false
+          },
+          "approvalPermission": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvalLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -35710,6 +35729,13 @@
               "string"
             ],
             "format": "double"
+          },
+          "invoiceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

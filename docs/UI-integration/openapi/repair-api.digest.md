@@ -1218,6 +1218,9 @@ interface ChargeReleaseDto {
   errorText: string | null;
   remarks: string | null;
   approvalNeeded?: string | null;
+  requiresApproval: boolean;
+  approvalPermission?: string | null;
+  approvalLevel?: number | null;
 }
 interface ChargeReleaseLineDto {
   chargeReleaseLineId: string /*uuid*/;
@@ -1237,6 +1240,7 @@ interface ChargeReleaseLineDto {
   revenueStatus: string | null;
   invoiceNo: string | null;
   creditedAmount?: number | null;
+  invoiceId?: string /*uuid*/ | null;
 }
 interface ChecklistDto {
   template: ChecklistSummaryDto;
