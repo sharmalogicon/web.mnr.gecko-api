@@ -998,7 +998,7 @@
         "tags": [
           "Repair — reports"
         ],
-        "summary": "#19: the latest Repair actions at the caller's depots (?branchId=, take 1..100, default 20), newest first; names only",
+        "summary": "#19: the latest Repair actions at the caller's depots (?branchId=, take 1..100, default 20), newest first; names only. Any Repair view right opens it (owner 2026-12-21: cleaning-only / parts-only users too)",
         "parameters": [
           {
             "name": "branchId",
@@ -1809,6 +1809,67 @@
         "parameters": [
           {
             "name": "vendorRateCardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairAuditResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repair/owner-profiles/{ownerProfileId}/audit": {
+      "get": {
+        "tags": [
+          "Repair — audit"
+        ],
+        "summary": "23-1: an owner profile's audit trail (OWNER_PROFILE_CREATED / _CHANGED / _REMOVED with the fields changed); also after it was removed",
+        "parameters": [
+          {
+            "name": "ownerProfileId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2879,7 +2940,7 @@
         "tags": [
           "Repair — setup"
         ],
-        "summary": "Labour cost rates (?tradeCode=, branchId=, asOf= to see only the rates in force that day)",
+        "summary": "Labour cost rates (?tradeCode=, branchId=, asOf= to see only the rates in force that day). Read with repair.setup.manage or repair.vendor_rate.view; held at some depots only = those depots' rates and the tenant rates (branchId null)",
         "parameters": [
           {
             "name": "tradeCode",
@@ -2919,6 +2980,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -2931,16 +3002,6 @@
           },
           "401": {
             "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11308,7 +11369,7 @@
         "tags": [
           "Repair — owner profiles"
         ],
-        "summary": "Owner profiles (?ownerPartyCode=, branchId=)",
+        "summary": "Owner profiles (?ownerPartyCode=, branchId=; 23-3: ownerKind=LINER|LESSOR|OTHER, ownerPartyCodes=A,B,C (several owners at once), q= part of the owner code)",
         "parameters": [
           {
             "name": "ownerPartyCode",
@@ -11323,6 +11384,27 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "ownerKind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerPartyCodes",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11388,8 +11470,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -11408,6 +11490,16 @@
               }
             }
           },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -11420,16 +11512,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -25135,7 +25217,7 @@
         "tags": [
           "Repair — vendors"
         ],
-        "summary": "Cost cards (?vendorPartyCode=, status=, branchId=, inForce=true; by vendor, latest first; paged (page, pageSize ≤ 200, includeTotal); sort=cardNo|cardName|vendorPartyCode|effectiveFrom|effectiveTo|status, '-' in front = descending); rows not included",
+        "summary": "Cost cards (?vendorPartyCode=, status= (EXPIRED = approved and ended before today; APPROVED = approved, not ended), branchId=, inForce=true; by vendor, latest first; paged (page, pageSize ≤ 200, includeTotal); sort=cardNo|cardName|vendorPartyCode|effectiveFrom|effectiveTo|status, '-' in front = descending); rows not included",
         "parameters": [
           {
             "name": "vendorPartyCode",
@@ -25252,7 +25334,7 @@
         "tags": [
           "Repair — vendors"
         ],
-        "summary": "Start a DRAFT cost card for a vendor (supplier party), every depot or one",
+        "summary": "Start a DRAFT cost card for a vendor (supplier party), every depot or one (201)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -25264,8 +25346,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -25526,6 +25608,95 @@
           }
         }
       },
+      "delete": {
+        "tags": [
+          "Repair — vendors"
+        ],
+        "summary": "22-2: delete a DRAFT card (?rowVersion=) with its rows (204); a card past DRAFT is cancelled with a reason instead (422 STATE)",
+        "parameters": [
+          {
+            "name": "vendorRateCardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "rowVersion",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "Repair — vendors"
@@ -25605,6 +25776,107 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/repair/vendor-rate-cards/{vendorRateCardId}/copy": {
+      "post": {
+        "tags": [
+          "Repair — vendors"
+        ],
+        "summary": "22-1: copy a card (any status) into a new DRAFT with a new number and all its rows: to revise the vendor's prices from a date, or start another vendor / depot from it (201)",
+        "parameters": [
+          {
+            "name": "vendorRateCardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyVendorRateCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRateCardDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -38034,6 +38306,68 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "CopyVendorRateCardRequest": {
+        "required": [
+          "effectiveFrom"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "cardName": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vendorPartyCode": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "branchId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "allDepots": {
+            "type": "boolean",
+            "default": false
+          },
+          "currencyCode": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vendorQuoteRef": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

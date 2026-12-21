@@ -14,7 +14,10 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
 - Batch 12 also: a checklist's required photo angle must be a code a photo can carry (letters, digits, `_`, at most 20), else 400 (found in batch 11).
 - P2 Parts / purchasing (18–19): DONE in batch 13 (`3da1dba`, UI `../UI_PROMPT_31_BACKEND_BATCH_13.md`): 18-1 … 18-4, 19-1 … 19-5 (19-3 was already in the contract).
 - P2 Billing (20): DONE in batch 14 (`8093f3d`, UI `../UI_PROMPT_32_BACKEND_BATCH_14.md`): 20-1, 20-2, 20-4 … 20-6 (20-3 batch 9). Owner question on open / overdue still open.
-- P2, the other areas: open (next: tariff 21–23).
+- P2 Tariff (21–23): DONE in batch 15 (UI `../UI_PROMPT_33_BACKEND_BATCH_15.md`): 21-1 … 21-6, 21-8, 21-9 (labour cost read; the price check
+  still takes no cost), 22-1 … 22-4, 23-1 … 23-3. 22-5 kept as is (422 STATE in Repair, 409 in Revenue). 21-7 was batch 9.
+- Owner answers 2026-12-21: (1) open / overdue shown (UI only), (2) recent activity opened to every Repair view right (batch 15), (3)–(5) no change.
+- P2, the other areas: open (next: modification / emergency 24–25, then settings / dashboard 26–27, then the overtime flag).
 
 ## P1 — blocks a flow or is a regression
 
@@ -39,7 +42,7 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
 | Modification / emergency (24–25) | modification summary counts (24-1); `createdAt` sort (24-2); WO status on `ModificationDto` (24-3); 400 / 409 `NO_SERIES` documented (24-4, 25-4); attachment `ownerType` as enum (24-5); incident closed-date filter + summary (25-1); change lead responder (25-2); CRITICAL e-mail queued flag (25-3); current responders on `IncidentDto` (25-5) |
 | Settings / dashboard (26–27) | `rowVersion` on user update (26-2); `includeBranchCode` on number series writes (26-3); provider catalogue response type (26-4); setting value kinds in the catalogue (26-5); estimate submitted-at + `estimateId` on APPROVAL_AGING (27-2); CASE_ACTIVITY_DAILY event types listed (27-3); report date defaults as dates (27-4); `containerNo` on recent activity (27-5) |
 
-## Owner questions raised by the prompts
+## Owner questions raised by the prompts (all answered 2026-12-21: show 1, widen 2, 3 fine)
 
 1. **Overdue on billing (#9 dropped it):** batch 8 now returns `open` / `overdue` and `openAmount`. Show them now? (Prompt 20 hides them.)
 2. **Recent activity "visible to all" (#19):** the route needs a reports / cases / surveys / estimates / work-orders view right; cleaning-only or
