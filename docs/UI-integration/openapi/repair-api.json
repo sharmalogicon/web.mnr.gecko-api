@@ -21531,7 +21531,7 @@
         "tags": [
           "Repair — cleaning"
         ],
-        "summary": "Bays (?branchId=, state=); C3: each with its queue (ASSIGNED / STARTED / PAUSED jobs) in CLEANING_STANDARD_MINUTES and when it is free (etaFreeAt)",
+        "summary": "Bays (?branchId=, state=, isActive=); C3: each with its queue (ASSIGNED / STARTED / PAUSED jobs) in CLEANING_STANDARD_MINUTES and when it is free (etaFreeAt)",
         "parameters": [
           {
             "name": "branchId",
@@ -21546,6 +21546,13 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -23730,7 +23737,7 @@
         "tags": [
           "Repair — PTI"
         ],
-        "summary": "PTI jobs (?status=, branchId=, containerNo= prefix, technicianId=, outcome=, open=true; latest first; paged (page, pageSize ≤ 200, includeTotal); sort=ptiNo|caseNo|containerNo|ptiLevel|priority|scheduledAt|status|outcome|startedAt|endedAt|totalCost|createdAt, '-' in front = descending)",
+        "summary": "PTI jobs (?status=, branchId=, containerNo= prefix, technicianId=, outcome=, open=true, q= (PTI no. or container prefix, requester code), from= / to= (depot days completed: endedAt); latest first; paged (page, pageSize ≤ 200, includeTotal); sort=ptiNo|caseNo|containerNo|ptiLevel|priority|scheduledAt|status|outcome|startedAt|endedAt|totalCost|createdAt, '-' in front = descending)",
         "parameters": [
           {
             "name": "status",
@@ -23812,6 +23819,29 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           }
         ],
@@ -46717,6 +46747,16 @@
               "null",
               "string"
             ]
+          },
+          "preCool": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PtiPreCoolDto"
+              }
+            ]
           }
         }
       },
@@ -47082,6 +47122,79 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "technicianName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PtiPreCoolDto": {
+        "required": [
+          "setPointC",
+          "billed",
+          "billableItemId",
+          "chargeCode",
+          "amount",
+          "currencyCode",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "setPointC": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "billed": {
+            "type": "boolean"
+          },
+          "billableItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "chargeCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currencyCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "enum": [
+              "READY",
+              "HELD",
+              "RELEASED",
+              "CANCELLED",
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

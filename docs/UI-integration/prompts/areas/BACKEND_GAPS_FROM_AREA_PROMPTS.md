@@ -3,15 +3,16 @@
 The area prompts 12–27 were written against the 2026-12-16 contract (Repair D8 export, Platform batch 8). Each prompt lists its gaps
 at the end with the UI's stop-gap; this is the backend's to-do list, grouped by priority. Ids are the prompt's own.
 
-**Status 2026-12-20** (feat/repair-p0; UI: `../UI_PROMPT_28_BACKEND_BATCHES_9_10.md`, `../UI_PROMPT_29_BACKEND_BATCH_11.md`)
+**Status 2026-12-21** (feat/repair-p0; UI: `../UI_PROMPT_28_BACKEND_BATCHES_9_10.md`, `../UI_PROMPT_29_BACKEND_BATCH_11.md`, `../UI_PROMPT_30_BACKEND_BATCH_12.md`)
 
 - P1: DONE in batch 9 (`3d63ba6`): G-M13-01, 16-1 / 17-5, 27-1 / 21-7. 20-3 was already open in the code and is now tested. 26-1 (API keys) is after go-live (owner).
 - P2 Repair / WO (12–13): DONE in batch 10 (`e3267a6`): G-M02-50 … 53, G-M13-02 (technician name) … 06. Left: the overtime flag of G-M13-02 (needs a column).
 - P2 Survey / equipment (14–15): DONE in batch 11 (`fc67eb9`): G-M03-47 … 49, G-M05-15 / 16, G-M04-42 … 44; also the `equipmentCategory` filter on `/intake/visits` of 16–17.
   CSC date (44), my default, owner may change it: the latest CSC_PERIODIC test decides, the registry only when there is none or it has no due date.
-- P2, the other areas: open.
-- Found, not fixed: a checklist's required photo angle is not checked, but a photo's angle takes at most 20 letters, digits or `_`. With
-  PHOTO_ANGLES_ENFORCED on, a required angle outside that can never be photographed, so the survey cannot be completed.
+- P2 Cleaning / PTI (16–17): DONE in batch 12 (`5e6df90`): certificate 422 `NO_CERTIFICATE`, bays `isActive`, `/pti/jobs` `q` + `from` / `to`
+  (completed), PTI `technicianName`, PTI record `preCool` (its item). `equipmentCategory` was batch 11; technician list for cleaning / PTI users batch 9.
+- Batch 12 also: a checklist's required photo angle must be a code a photo can carry (letters, digits, `_`, at most 20), else 400 (found in batch 11).
+- P2, the other areas: open (next: parts / purchasing 18–19).
 
 ## P1 — blocks a flow or is a regression
 
