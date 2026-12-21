@@ -19,6 +19,8 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
 - Owner answers 2026-12-21: (1) open / overdue shown (UI only), (2) recent activity opened to every Repair view right (batch 15), (3)–(5) no change.
 - P2 Modification (24): DONE in batch 16a (UI `../UI_PROMPT_34_BACKEND_BATCH_16.md`): 24-1 … 24-5 (`/modifications/summary` counts, `createdAt` sort,
   `workOrderStatus`, 400 / 409 NO_SERIES declared, `AttachmentDto.ownerType` enum = also 25-6). Upload form / query `ownerType` still plain strings.
+- P2 Emergency (25): DONE in batch 16b (UI `../UI_PROMPT_34_BACKEND_BATCH_16.md`): 25-1 … 25-5 (closed-day filter + `/incidents/summary`, `POST /incidents/{id}/lead`,
+  `alertQueued` / `alertRecipientCount`, 400 / 409 NO_SERIES declared, `currentResponders`). 25-6 in the modifications part.
 - P2, the other areas: open (next: modification / emergency 24–25, then settings / dashboard 26–27, then the overtime flag).
 
 ## P1 — blocks a flow or is a regression
