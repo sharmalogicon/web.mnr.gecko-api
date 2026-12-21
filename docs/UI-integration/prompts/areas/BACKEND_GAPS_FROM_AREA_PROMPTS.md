@@ -17,6 +17,8 @@ at the end with the UI's stop-gap; this is the backend's to-do list, grouped by 
 - P2 Tariff (21–23): DONE in batch 15 (UI `../UI_PROMPT_33_BACKEND_BATCH_15.md`): 21-1 … 21-6, 21-8, 21-9 (labour cost read; the price check
   still takes no cost), 22-1 … 22-4, 23-1 … 23-3. 22-5 kept as is (422 STATE in Repair, 409 in Revenue). 21-7 was batch 9.
 - Owner answers 2026-12-21: (1) open / overdue shown (UI only), (2) recent activity opened to every Repair view right (batch 15), (3)–(5) no change.
+- P2 Modification (24): DONE in batch 16a (UI `../UI_PROMPT_34_BACKEND_BATCH_16.md`): 24-1 … 24-5 (`/modifications/summary` counts, `createdAt` sort,
+  `workOrderStatus`, 400 / 409 NO_SERIES declared, `AttachmentDto.ownerType` enum = also 25-6). Upload form / query `ownerType` still plain strings.
 - P2, the other areas: open (next: modification / emergency 24–25, then settings / dashboard 26–27, then the overtime flag).
 
 ## P1 — blocks a flow or is a regression
